@@ -105,3 +105,24 @@
 - **修正 LET'S WORK TOGETHER 置中 bug**：第14.7節當時誤判「已經置中、不需修改」。真正原因是 Tailwind 預設把所有 `<img>` 設為 `display:block`，而置中用的 `mx-auto` 當初加在外層 `<h2>` 標籤（本身滿版寬度，加了沒用），而不是圖片本身。已修正 `web/src/components/ui/section-title.tsx`，把置中樣式移到圖片本身；同時清掉 `footer.tsx` 裡原本沒作用的設定。
 - **驗證**：`npm run build`／`npm run lint` 皆通過；桌機1440px／手機390px已在瀏覽器實際渲染確認：各卡片日期顯示正確（含年/年月/年月日三種精確度）、LET'S WORK TOGETHER 標題正確置中、REELS RANKING等其餘五個大標題排版未受影響，console 無錯誤。
 - **Git**：本輪異動已本機 commit（`b06bd53`），沒有推送
+
+## 2026-12-17 — 🚀 正式部署：新版網站上線取代舊版（第八輪）
+
+> 您確認前台視覺及功能後，正式同意部署到原本的 GitHub Pages，取代 https://chialing-dohui.github.io/ 舊版網站，完整過程與驗收結果詳見 [PROJECT_PLAN.md 第16節](PROJECT_PLAN.md)。
+
+- **部署前備份**：在正式 Repository 推送了 Git Tag `pre-nextjs-static-site` 與 Git Branch `legacy-static-site`，兩者都指向舊版網站最後一次更新（commit `87a3f2e`），舊版原始碼永久可還原；本機也早有一份唯讀備份 `backup/original-site-2026-12-17/`。
+- **技術調整（讓 Next.js 能在純靜態的 GitHub Pages 上運作）**：
+  - 4個動態路由（作品詳情／產業分類／業主作品／特殊企劃）新增 `generateStaticParams`，build 時預先產生所有頁面。
+  - 移除公開頁面的 `force-dynamic`（後台不受影響，資料本來就來自本機固定清單，移除後畫面內容不變）。
+  - `next.config.mjs` 新增以 `STATIC_EXPORT` 環境變數保護的靜態匯出模式，本機 `npm run dev`／`npm run build` 與後台完全不受影響。
+  - 新增 `web/public/.nojekyll`，避免 GitHub Pages 的 Jekyll 處理程序忽略 `_next` 資料夾。
+  - 後台（`/admin`）與登入保護 `middleware.ts` **原始碼完整保留**，只有 GitHub Actions 建置流程會在雲端那次性的建置環境裡暫時移開這兩者（不會提交回 Repository），因為它們需要真正的伺服器、無法在純靜態環境運作。
+- **發現並修正的真實bug**：中文業主名稱（吳沛憶／夜市王／大嘻哈時代2／郭書瑤）的作品頁在靜態輸出後404——根本原因是產生靜態網址清單時誤把業主名稱預先做了一次網址編碼，導致實際檔案目錄名稱與瀏覽器解碼後的請求路徑對不上。已修正為直接使用原始中文名稱，重新驗證全部6個業主頁面正常。這是只有實際用瀏覽器測試非英文網址才會發現的bug。
+- **跨裝置測試**：1920px／1440px／1280px／1024px／768px／430px／390px／375px／360px，加上手機橫向（844×390），全部在瀏覽器實際渲染確認，無橫向捲軸、無重疊、Reels網格欄數符合規格。
+- **功能驗收**：首頁導覽、排行榜、四大產業分類、業主分類與作品頁、搜尋篩選、近期作品、外部影片連結、課程連結、Email/IG/Threads、圖片與標題素材載入、直接開啟與重新整理子頁面、404頁面、Console錯誤，共12項全部實際測試通過。
+- **GitHub Pages 設定**：從「legacy（讀分支內容）」改為「GitHub Actions 建置」模式，新增 `.github/workflows/deploy-pages.yml`，之後推送到 `main` 會自動重新建置部署。
+- **Git 歷史**：用 `merge -s ours` 把舊版網站歷史合併進新專案歷史（檔案內容不受影響，但 commit 紀錄完整可查），全程沒有使用 force push，是一般的 fast-forward 推送。
+- **正式網址**：https://chialing-dohui.github.io/ （沿用原本網址與 Repository，沒有使用 Vercel、沒有建立新網站）
+- **驗證**：GitHub Actions `build`／`deploy` 皆成功；實際開啟正式網址確認首頁、About、全部作品、分類頁、作品詳情頁、中文業主頁、sitemap.xml 皆正常（200），`/admin` 與不存在網址正確回應404，Console 無錯誤；桌機1440px／1920px、手機390px／430px已截圖確認正式網站畫面正確。
+- **已知限制**：後台CMS／Supabase尚未啟用（Phase 4範圍）；特殊企劃系列名稱仍是暫定文字；Featured/Special首頁展示仍依第14.7節暫停；npm audit列出的漏洞皆屬伺服器端功能，純靜態部署不受影響。
+- **Git**：本輪異動已本機 commit（`f187b92`、`d88bd01`），已推送至 `chialing-dohui/chialing-dohui.github.io` 並正式部署上線。
