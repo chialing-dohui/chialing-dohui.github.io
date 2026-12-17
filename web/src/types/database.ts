@@ -23,6 +23,7 @@ export type ContentTypeKey =
 
 export type MetricsPlatform = "instagram" | "youtube";
 export type ContentStatus = "draft" | "published";
+export type PlatformStatus = "public" | "archived" | "private";
 export type ProjectType = "standard" | "special_project";
 export type DataSource = "manual" | "api_auto";
 export type DatePrecision = "day" | "month" | "year";
@@ -39,6 +40,7 @@ export interface Category {
   display_name_short: string;
   display_name_full: string;
   sort_order: number;
+  is_visible: boolean;
   created_at: string;
 }
 
@@ -95,11 +97,15 @@ export interface Work {
   instagram_view_count: number | null;
   instagram_data_source: DataSource | null;
   instagram_last_synced_at: string | null;
+  instagram_status: PlatformStatus;
   youtube_url: string | null;
   youtube_view_count: number | null;
   youtube_data_source: DataSource | null;
   youtube_last_synced_at: string | null;
+  youtube_status: PlatformStatus;
   other_url: string | null;
+  /** 不綁定平台的手動歷史觀看數（典藏／下架作品用），跟IG／YT觀看數分開計算顯示。 */
+  manual_historical_view_count: number | null;
   cover_image_url: string | null;
   published_at: string | null;
   published_at_precision: DatePrecision | null;

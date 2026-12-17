@@ -17,7 +17,7 @@ export function ContentTypeCard({ contentType }: { contentType: ContentType }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold text-deep-blue">{contentType.name_zh}</span>
-          <span className="block font-mono text-[11px] text-deep-blue/50">{contentType.name_en}</span>
+          <span className="block truncate font-mono text-[11px] text-deep-blue/50">{contentType.name_en}</span>
         </span>
         <span className="font-mono text-deep-blue/60">→</span>
       </StampCard>

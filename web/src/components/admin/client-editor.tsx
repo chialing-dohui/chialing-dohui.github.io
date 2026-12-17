@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { describeAdminError } from "@/lib/admin-error";
 import type { Client } from "@/types/database";
 
 function tempKey() {
@@ -91,7 +92,7 @@ export function ClientEditor({
       }
       setMessage({ type: "ok", text: `「${row.name}」已儲存。` });
     } catch (e) {
-      setMessage({ type: "error", text: e instanceof Error ? e.message : "儲存失敗" });
+      setMessage({ type: "error", text: describeAdminError("儲存業主", e) });
     } finally {
       setSaving(null);
     }
@@ -109,6 +110,9 @@ export function ClientEditor({
         if (error) throw error;
       }
       setRows((prev) => prev.filter((r) => r.id !== row.id));
+      setMessage({ type: "ok", text: `「${row.name}」已刪除。` });
+    } catch (e) {
+      setMessage({ type: "error", text: describeAdminError("刪除業主", e) });
     } finally {
       setSaving(null);
     }

@@ -41,6 +41,9 @@ function platformStats(work: Work): { label: string; viewCount: number; syncedAt
       syncedAt: formatSyncedAt(work.youtube_last_synced_at),
     });
   }
+  if (work.manual_historical_view_count !== null) {
+    stats.push({ label: "典藏歷史觀看數", viewCount: work.manual_historical_view_count, syncedAt: null });
+  }
   return stats;
 }
 

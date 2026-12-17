@@ -104,6 +104,7 @@ const CATEGORY_SEED: Record<CategoryKey, Category> = {
     display_name_short: "影視娛樂",
     display_name_full: "節目／影視推廣",
     sort_order: 1,
+    is_visible: true,
     created_at: "",
   },
   brand_commercial: {
@@ -112,6 +113,7 @@ const CATEGORY_SEED: Record<CategoryKey, Category> = {
     display_name_short: "品牌商業",
     display_name_full: "品牌／商業合作",
     sort_order: 2,
+    is_visible: true,
     created_at: "",
   },
   personal_life: {
@@ -120,6 +122,7 @@ const CATEGORY_SEED: Record<CategoryKey, Category> = {
     display_name_short: "個人生活",
     display_name_full: "個人／生活風格",
     sort_order: 3,
+    is_visible: true,
     created_at: "",
   },
   public_affairs: {
@@ -128,6 +131,7 @@ const CATEGORY_SEED: Record<CategoryKey, Category> = {
     display_name_short: "公共議題",
     display_name_full: "政策／公共議題",
     sort_order: 4,
+    is_visible: true,
     created_at: "",
   },
 };
@@ -143,11 +147,14 @@ function localWorkToWork(w: LocalWork): Work {
     instagram_view_count: w.instagramViewCount,
     instagram_data_source: w.instagramDataSource,
     instagram_last_synced_at: null,
+    instagram_status: "public",
     youtube_url: w.youtubeUrl,
     youtube_view_count: w.youtubeViewCount,
     youtube_data_source: w.youtubeDataSource,
     youtube_last_synced_at: null,
+    youtube_status: "public",
     other_url: w.otherUrl,
+    manual_historical_view_count: null,
     cover_image_url: w.coverImageUrl,
     published_at: w.publishedAt,
     published_at_precision: w.publishedAtPrecision,
@@ -314,7 +321,11 @@ export async function getWorksByClient(
 export async function getCategories(): Promise<{ categories: Category[]; source: "supabase" | "local" }> {
   if (isSupabaseConfigured()) {
     const supabase = createPublicClient();
-    const { data } = await supabase.from("categories").select("*").order("sort_order");
+    const { data } = await supabase
+      .from("categories")
+      .select("*")
+      .eq("is_visible", true)
+      .order("sort_order");
     if (data && data.length > 0) return { categories: data as Category[], source: "supabase" };
   }
   return {

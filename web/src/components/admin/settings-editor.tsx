@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { describeAdminError } from "@/lib/admin-error";
 import { SITE_SETTINGS_ID } from "@/lib/site-settings-constants";
 import type { SiteSettings } from "@/types/database";
 
@@ -63,7 +64,7 @@ export function SettingsEditor({ initialSettings }: { initialSettings: SiteSetti
       setSettings((prev) => ({ ...prev, contact_tags: tags, status }));
       setMessage({ type: "ok", text: status === "published" ? "已發布。" : "草稿已儲存。" });
     } catch (e) {
-      setMessage({ type: "error", text: e instanceof Error ? e.message : "儲存失敗" });
+      setMessage({ type: "error", text: describeAdminError("儲存網站設定", e) });
     } finally {
       setSaving(false);
     }

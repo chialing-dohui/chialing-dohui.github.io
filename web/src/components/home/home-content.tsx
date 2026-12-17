@@ -52,9 +52,10 @@ export function HomeContent() {
   const contentTypeById = new Map(contentTypes.map((c: ContentType) => [c.id, c]));
   const contentTypeOf = (id: string | null) => (id ? contentTypeById.get(id) : undefined);
 
-  // 不顯示尚未有已發布作品的空白內容類型，之後有作品時自動出現
-  const usedContentTypeIds = new Set(works.map((w) => w.primary_content_type_id).filter(Boolean));
-  const visibleContentTypes = contentTypes.filter((c) => usedContentTypeIds.has(c.id));
+  // 是否顯示內容類型完全依照後台「顯示」開關決定（Supabase是唯一資料來源），
+  // 即使目前0支作品也要顯示入口；點進去該類型時由該頁顯示「作品陸續更新中」，
+  // 不在首頁就先行隱藏空白分類。
+  const visibleContentTypes = contentTypes;
 
   const rankingLastSyncedAt = selectRankingLastSyncedAt(ranking);
 

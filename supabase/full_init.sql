@@ -804,3 +804,57 @@ to service_role;
 
 -- 這份專案所有資料表的主鍵都是 uuid（gen_random_uuid()），沒有使用自動遞增的
 -- serial/sequence 欄位，所以不需要額外 grant 任何 sequence 權限。
+
+
+-- ============================================================================
+-- 0010_manual_historical_views.sql
+-- 新增「手動歷史觀看數」欄位
+--
+-- 白話說明：少數作品（例如已經典藏、Instagram／YouTube 兩個平台都不再公開
+-- 的影片）仍然有一個確實發生過、您記得的觀看數字，但這個數字並不屬於
+-- Instagram 或 YouTube 任何一個「目前還在運作」的平台——如果硬塞進
+-- instagram_view_count 或 youtube_view_count，會讓人誤以為這支作品在
+-- 該平台上有對應的、可查證的數據來源。
+--
+-- 這裡新增一個獨立、不綁定任何平台的欄位，專門存這種「有數字、但不屬於
+-- 單一現存平台」的歷史觀看數，語意上更準確，也不會跟既有的IG/YT數據混在一起。
+-- ============================================================================
+
+alter table works add column if not exists manual_historical_view_count bigint;
+
+comment on column works.manual_historical_view_count is
+  '不綁定平台的手動歷史觀看數（例如作品已在原平台典藏/下架，但保留曾經的觀看數記錄）。與 instagram_view_count／youtube_view_count 分開計算、分開顯示。';
+
+
+-- ============================================================================
+-- 0011_category_visibility.sql
+-- 產業分類新增「顯示／隱藏」設定，並開放後台新增／刪除分類
+--
+-- 白話說明：四大產業分類原本是寫死在 0003 的固定資料，假設「永遠剛好4個」。
+-- 現在後台要能真正新增、刪除、顯示/隱藏產業分類（不再是永遠固定4個），
+-- 所以比照內容類型（content_types）的做法，加上一個 is_visible 欄位：
+-- 關閉顯示的分類不會出現在前台，但資料本身還在、已經使用這個分類的作品
+-- 也不會受影響。
+-- ============================================================================
+
+alter table categories add column if not exists is_visible boolean not null default true;
+
+
+-- ============================================================================
+-- 0012_platform_status.sql
+-- 新增 Instagram／YouTube 各自獨立的「平台影片狀態」欄位
+--
+-- 白話說明：您要求影片管理表單裡，IG和YT各自要能標記「公開／典藏／非公開」，
+-- 跟網址欄位本身分開管理（網址留空只代表沒有填網址，不等於您想標記的平台
+-- 狀態，例如一支影片可能網址還在但您想標成「非公開」）。
+-- 預設值 'public'（公開），對應匯入時既有資料的實際情況（8支作品原本都是
+-- 公開展示中）。
+-- ============================================================================
+
+alter table works add column if not exists instagram_status text not null default 'public'
+  check (instagram_status in ('public', 'archived', 'private'));
+alter table works add column if not exists youtube_status text not null default 'public'
+  check (youtube_status in ('public', 'archived', 'private'));
+
+comment on column works.instagram_status is 'Instagram影片平台狀態：public=公開／archived=典藏／private=非公開';
+comment on column works.youtube_status is 'YouTube影片平台狀態：public=公開／archived=典藏／private=非公開';

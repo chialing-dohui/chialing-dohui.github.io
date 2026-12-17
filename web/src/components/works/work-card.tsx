@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CATEGORY_TAG_CLASS, CLIENT_TAG_CLASS, CONTENT_TAG_CLASS } from "@/lib/ui-constants";
-import { primaryViewCount } from "@/lib/view-count";
 import { categoryHref, clientHref, contentTypeHref, workHref } from "@/lib/urls";
 import type { Category, ContentType, Work } from "@/types/database";
 
@@ -38,7 +37,7 @@ export function WorkCard({
   contentType?: ContentType;
 }) {
   const publishedDate = formatPublishedDate(work.published_at, work.published_at_precision);
-  const viewCount = primaryViewCount(work);
+  const hasPlatformViews = work.instagram_view_count !== null || work.youtube_view_count !== null;
 
   return (
     <div>
@@ -68,13 +67,31 @@ export function WorkCard({
               #{rank}
             </span>
           )}
-          {viewCount !== null && (
-            <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full border border-deep-blue/40 bg-white/95 px-2 py-0.5 font-mono text-[10px] font-bold text-deep-blue">
-              <span aria-hidden="true" className="text-[8px]">
-                ▶
+          {hasPlatformViews ? (
+            <div className="absolute bottom-1.5 left-1.5 flex flex-col items-start gap-0.5">
+              {work.instagram_view_count !== null && (
+                <span className="flex items-center gap-1 rounded-full border border-deep-blue/40 bg-white/95 px-2 py-0.5 font-mono text-[10px] font-bold text-deep-blue">
+                  <span aria-hidden="true" className="text-[8px]">
+                    IG
+                  </span>
+                  {formatViewCount(work.instagram_view_count)}
+                </span>
+              )}
+              {work.youtube_view_count !== null && (
+                <span className="flex items-center gap-1 rounded-full border border-deep-blue/40 bg-white/95 px-2 py-0.5 font-mono text-[10px] font-bold text-deep-blue">
+                  <span aria-hidden="true" className="text-[8px]">
+                    YT
+                  </span>
+                  {formatViewCount(work.youtube_view_count)}
+                </span>
+              )}
+            </div>
+          ) : (
+            work.manual_historical_view_count !== null && (
+              <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full border border-amber-700/50 bg-white/95 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-700">
+                典藏 {formatViewCount(work.manual_historical_view_count)}
               </span>
-              {formatViewCount(viewCount)}
-            </span>
+            )
           )}
         </div>
         {publishedDate && (

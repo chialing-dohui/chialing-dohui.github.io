@@ -63,7 +63,11 @@ export async function fetchLiveBundle(): Promise<{ patch: Partial<LiveBundle>; f
         return (data ?? []) as Work[];
       }),
       safe("categories", async () => {
-        const { data, error } = await supabase.from("categories").select("*").order("sort_order");
+        const { data, error } = await supabase
+          .from("categories")
+          .select("*")
+          .eq("is_visible", true)
+          .order("sort_order");
         if (error) throw error;
         return (data ?? []) as Category[];
       }),

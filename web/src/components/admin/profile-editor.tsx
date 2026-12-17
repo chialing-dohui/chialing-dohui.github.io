@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { describeAdminError } from "@/lib/admin-error";
 import { PROFILE_ID } from "@/lib/profile-constants";
 import { AboutMeSection } from "@/components/about/about-me-section";
 import type { ContentStatus, ProfileCase, ProfileExperience, SiteProfile } from "@/types/database";
@@ -86,7 +87,7 @@ export function ProfileEditor({
       if (oldPath) await supabase.storage.from("media").remove([oldPath]);
       setMessage({ type: "success", text: "圖片已上傳，記得按下方「儲存草稿」或「發布」才會真正儲存。" });
     } catch (err) {
-      setMessage({ type: "error", text: `圖片上傳失敗：${err instanceof Error ? err.message : String(err)}` });
+      setMessage({ type: "error", text: describeAdminError("頭像上傳", err) });
     } finally {
       setUploading(false);
     }
@@ -161,7 +162,7 @@ export function ProfileEditor({
         text: status === "published" ? "已正式發布，首頁與關於我頁面會立刻更新。" : "草稿已儲存（訪客看不到，只有登入的您看得到）。",
       });
     } catch (err) {
-      setMessage({ type: "error", text: `儲存失敗：${err instanceof Error ? err.message : String(err)}` });
+      setMessage({ type: "error", text: describeAdminError("儲存個人品牌資料", err) });
     } finally {
       setSaving(false);
     }

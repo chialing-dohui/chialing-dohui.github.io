@@ -173,7 +173,9 @@ export function WorksBrowser({
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState>找不到符合條件的作品。</EmptyState>
+        <EmptyState>
+          {search.trim() === "" ? "作品陸續更新中。" : "找不到符合條件的作品。"}
+        </EmptyState>
       ) : (
         <>
           <div className={WORK_GRID_CLASS}>
