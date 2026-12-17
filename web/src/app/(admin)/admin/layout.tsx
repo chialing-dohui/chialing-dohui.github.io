@@ -20,13 +20,13 @@ import { useAdminSession } from "@/lib/use-admin-session";
  * 復古元素，兩邊只共用「深藍色」這個品牌色，不共用其他視覺語言。
  */
 const NAV_ITEMS = [
-  { href: "/admin", label: "後台總覽", icon: "📊" },
-  { href: "/admin/works", label: "作品管理", icon: "🎬" },
-  { href: "/admin/categories", label: "產業分類管理", icon: "🗂️" },
-  { href: "/admin/content-types", label: "內容類型管理", icon: "🏷️" },
-  { href: "/admin/clients", label: "業主管理", icon: "🤝" },
-  { href: "/admin/profile", label: "個人品牌管理／ABOUT ME", icon: "👤" },
-  { href: "/admin/settings", label: "網站設定", icon: "⚙️" },
+  { href: "/admin", label: "後台總覽" },
+  { href: "/admin/works", label: "作品管理" },
+  { href: "/admin/categories", label: "產業分類管理" },
+  { href: "/admin/content-types", label: "內容類型管理" },
+  { href: "/admin/clients", label: "業主管理" },
+  { href: "/admin/profile", label: "個人品牌管理／ABOUT ME" },
+  { href: "/admin/settings", label: "網站設定" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -103,7 +103,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     : "text-slate-600 hover:bg-slate-50 hover:text-[#182569]"
                 }`}
               >
-                <span aria-hidden="true">{item.icon}</span>
                 {item.label}
               </Link>
             ))}
@@ -125,7 +124,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       : "text-slate-600 hover:bg-slate-50 hover:text-[#182569]"
                   }`}
                 >
-                  <span aria-hidden="true">{item.icon}</span>
                   {item.label}
                 </Link>
               ))}

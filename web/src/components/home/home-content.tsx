@@ -14,6 +14,7 @@ import { WorkCard } from "@/components/works/work-card";
 import { AboutMeSection } from "@/components/about/about-me-section";
 import { buildWorkItemListJsonLd, SITE } from "@/lib/seo";
 import {
+  CATEGORY_GRID_CLASS,
   CLIENT_GRID_CLASS,
   CONTENT_TYPE_GRID_CLASS,
   HOME_WORKS_GRID_CLASS,
@@ -248,7 +249,7 @@ export function HomeContent() {
           {categories.length === 0 ? (
             <EmptyState>分類資料尚未就緒。</EmptyState>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className={CATEGORY_GRID_CLASS}>
               {categories.map((cat) => (
                 <CategoryCard key={cat.id} category={cat} />
               ))}

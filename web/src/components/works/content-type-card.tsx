@@ -2,29 +2,29 @@ import Link from "next/link";
 import { StampCard } from "@/components/ui/stamp-frame";
 import { contentTypeHref } from "@/lib/urls";
 import { trackEvent } from "@/lib/analytics";
+import { BROWSE_CARD_BODY_CLASS, BROWSE_CARD_LINK_CLASS } from "@/lib/ui-constants";
 import type { ContentType } from "@/types/database";
 
 /**
- * 內容類型索引卡片——跟產業分類（CategoryCard）共用同一套復古郵票邊框，尺寸、
- * 圖示比例、文字層級與箭頭樣式都刻意對齊 CategoryCard，只有圖示本身改用簡潔
- * 深藍色符號（非彩色emoji）。
+ * 內容類型索引卡片——跟產業分類（CategoryCard）共用同一套復古郵票邊框與
+ * 排版比例，底色改用淺杏橘色（跟作品卡片上的內容類型標籤同色系），不再用
+ * emoji／符號圖示。
  */
 export function ContentTypeCard({ contentType }: { contentType: ContentType }) {
   return (
     <Link
       href={contentTypeHref(contentType.key)}
-      className="block"
+      className={BROWSE_CARD_LINK_CLASS}
       onClick={() => trackEvent("content_type_click", { content_type: contentType.key, source: "home_browse" })}
     >
-      <StampCard className="flex items-center gap-3 p-4">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-deep-blue bg-ice-blue/50 text-lg text-deep-blue">
-          {contentType.icon ?? "✦"}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-bold text-deep-blue">{contentType.name_zh}</span>
-          <span className="block truncate font-mono text-[11px] text-deep-blue/50">{contentType.name_en}</span>
-        </span>
-        <span className="font-mono text-deep-blue/60">→</span>
+      <StampCard className="border border-[#8A4B0F]/20 bg-[#FBE7D2] hover:shadow-[0_12px_28px_-12px_rgba(138,75,15,0.35)]">
+        <div className={`${BROWSE_CARD_BODY_CLASS} gap-3 p-4`}>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold leading-snug text-deep-blue">{contentType.name_zh}</span>
+            <span className="block font-mono text-[11px] leading-snug text-deep-blue/50">{contentType.name_en}</span>
+          </span>
+          <span className="shrink-0 font-mono text-deep-blue/60">→</span>
+        </div>
       </StampCard>
     </Link>
   );

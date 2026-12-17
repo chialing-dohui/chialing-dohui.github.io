@@ -45,7 +45,7 @@ export function ContentTypeEditor({
         key: "",
         name_zh: "",
         name_en: "",
-        icon: "✦",
+        icon: null,
         sort_order: prev.length + 1,
         is_visible: true,
         created_at: now,
@@ -71,7 +71,6 @@ export function ContentTypeEditor({
             key: row.key.trim(),
             name_zh: row.name_zh,
             name_en: row.name_en,
-            icon: row.icon,
             sort_order: row.sort_order,
             is_visible: row.is_visible,
           })
@@ -85,7 +84,6 @@ export function ContentTypeEditor({
           .update({
             name_zh: row.name_zh,
             name_en: row.name_en,
-            icon: row.icon,
             sort_order: row.sort_order,
             is_visible: row.is_visible,
           })
@@ -154,12 +152,6 @@ export function ContentTypeEditor({
                 ↓
               </button>
             </div>
-            <input
-              value={row.icon ?? ""}
-              onChange={(e) => update(row.id, { icon: e.target.value })}
-              placeholder="圖示"
-              className="w-12 rounded border border-deep-blue/20 px-2 py-1 text-center text-sm"
-            />
             <input
               value={row.name_zh}
               onChange={(e) => update(row.id, { name_zh: e.target.value })}

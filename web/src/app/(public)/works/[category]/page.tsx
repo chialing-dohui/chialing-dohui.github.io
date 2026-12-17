@@ -13,13 +13,6 @@ export async function generateStaticParams() {
   return categories.map((c) => ({ category: c.key }));
 }
 
-const CATEGORY_ICON: Record<string, string> = {
-  film_media: "🎬",
-  brand_commercial: "🛍️",
-  personal_life: "📷",
-  public_affairs: "📣",
-};
-
 export async function generateMetadata({
   params,
 }: {
@@ -55,7 +48,7 @@ export default async function CategoryPage({
       <Link href="/works" className="mb-4 inline-block font-mono text-xs font-bold text-deep-blue hover:underline">
         ← 返回作品集
       </Link>
-      <RetroRankingWindow titleText={`${CATEGORY_ICON[category.key] ?? "✨"} ${category.display_name_full}`} titleAs="h1">
+      <RetroRankingWindow titleText={category.display_name_full} titleAs="h1">
         <Suspense fallback={<WorksBrowserSkeleton />}>
           <WorksBrowser initialCategoryKey={category.key} />
         </Suspense>

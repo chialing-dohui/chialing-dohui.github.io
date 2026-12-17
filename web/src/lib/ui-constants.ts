@@ -38,6 +38,20 @@ export const CLIENT_GRID_CLASS = "grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-3
 /** 內容類型索引卡片網格：手機2欄／桌機緊湊4欄（7個類型最多2列）。 */
 export const CONTENT_TYPE_GRID_CLASS = "grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4";
 
+/** 產業分類索引卡片網格：手機2欄（跟內容類型／業主一致）／桌機4欄。 */
+export const CATEGORY_GRID_CLASS = "grid grid-cols-2 gap-4 lg:grid-cols-4";
+
 export const CATEGORY_TAG_CLASS = "bg-[#DCE7FA] text-[#202D73]"; // 藍色：產業分類
 export const CLIENT_TAG_CLASS = "bg-[#EDE3F6] text-[#62418A]"; // 紫色：合作業主
 export const CONTENT_TAG_CLASS = "bg-[#FBE7D2] text-[#8A4B0F]"; // 淺橘色：內容類型
+
+/**
+ * BROWSE BY INDUSTRY／CONTENT／CLIENT 三種索引卡片共用的「同排等高」規則：
+ * CSS Grid 預設 align-items:stretch 會讓每個格子（這裡是 <Link>）本身撐滿
+ * 該排最高的高度，但格子內部的卡片本體（StampCard／純文字卡片的 div）是
+ * 一般區塊元素，需要額外指定 h-full 才會跟著撐滿，否則長名稱換行的卡片
+ * 會變高，但同排其他卡片的格子雖然一樣高、內容本身卻維持原本矮的高度，
+ * 造成視覺上下邊框沒有對齊。
+ */
+export const BROWSE_CARD_LINK_CLASS = "block h-full";
+export const BROWSE_CARD_BODY_CLASS = "flex h-full items-center";

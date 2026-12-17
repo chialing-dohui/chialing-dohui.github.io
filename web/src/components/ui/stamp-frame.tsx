@@ -14,11 +14,15 @@ export function StampFrame({ children, className = "" }: { children: ReactNode; 
   );
 }
 
-/** 小尺寸郵票齒孔卡片——用在產業分類格。 */
+/**
+ * 小尺寸郵票齒孔卡片——用在產業分類／內容類型索引格。背景色、邊框色、hover
+ * 陰影色一律由呼叫端透過 className 指定（每套分類系統各自的識別色），這裡
+ * 只提供共用的郵票齒孔外框與位移動畫。
+ */
 export function StampCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`stamp-edge border border-deep-blue/20 bg-white transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-12px_rgba(10,20,60,0.35)] ${className}`}
+      className={`stamp-edge transition hover:-translate-y-0.5 ${className}`}
       style={{ ["--notch" as string]: "6px", ["--pitch" as string]: "16px" }}
     >
       {children}

@@ -51,7 +51,7 @@ export default async function ContentTypePage({
       <Link href="/works" className="mb-4 inline-block font-mono text-xs font-bold text-deep-blue hover:underline">
         ← 返回作品集
       </Link>
-      <RetroRankingWindow titleText={`${contentType.icon ?? "✦"} ${contentType.name_zh}`} titleAs="h1">
+      <RetroRankingWindow titleText={contentType.name_zh} titleAs="h1">
         <Suspense fallback={<WorksBrowserSkeleton />}>
           <WorksBrowser initialContentTypeKey={contentType.key} />
         </Suspense>
