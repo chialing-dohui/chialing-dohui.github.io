@@ -24,6 +24,14 @@ export function homeWorksCardVisibilityClass(index: number): string {
   return "hidden lg:block";
 }
 
+/** 作品詳情頁「RELATED WORKS」網格：手機3欄（最多3支）／桌機6欄（最多6支）。 */
+export const RELATED_WORKS_GRID_CLASS = "grid grid-cols-3 gap-3 sm:gap-4 lg:grid-cols-6";
+
+/** 依卡片索引（0-based）決定在哪些斷點顯示：前3支手機就看得到，4~6支桌機才出現。 */
+export function relatedWorkCardVisibilityClass(index: number): string {
+  return index < 3 ? "" : "hidden lg:block";
+}
+
 /** 業主索引卡片網格：手機2欄／桌機5～6欄（純文字卡片，不需要大圖示欄位）。 */
 export const CLIENT_GRID_CLASS = "grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
 

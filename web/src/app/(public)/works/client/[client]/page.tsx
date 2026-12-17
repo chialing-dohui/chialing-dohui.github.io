@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
-import { WorksBrowser } from "@/components/works/works-browser";
+import { WorksBrowser, WorksBrowserSkeleton } from "@/components/works/works-browser";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { getClients, getWorksByClient } from "@/lib/works-data";
 
 export async function generateStaticParams() {
@@ -44,11 +47,21 @@ export default async function ClientWorksPage({
 
   return (
     <div className="px-4 py-8 sm:px-8 sm:py-10">
+      <Link href="/works" className="mb-4 inline-block font-mono text-xs font-bold text-deep-blue hover:underline">
+        ← 返回作品集
+      </Link>
       <RetroRankingWindow titleText={`CLIENT · ${clientName}`} titleAs="h1">
-        <Suspense>
+        <Suspense fallback={<WorksBrowserSkeleton />}>
           <WorksBrowser initialClientName={clientName} />
         </Suspense>
       </RetroRankingWindow>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "首頁", path: "/" },
+          { name: "全部作品", path: "/works" },
+          { name: clientName, path: `/works/client/${encodeURIComponent(clientName)}` },
+        ])}
+      />
     </div>
   );
 }

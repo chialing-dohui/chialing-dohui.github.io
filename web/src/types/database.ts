@@ -175,6 +175,20 @@ export interface ProfileExperience {
   created_at: string;
 }
 
+export interface ProfileAward {
+  id: string;
+  profile_id: string;
+  name: string;
+  organizer: string;
+  year: number | null;
+  description: string | null;
+  link_url: string | null;
+  sort_order: number;
+  is_visible: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SiteSettings {
   id: string;
   announcement_enabled: boolean;
@@ -227,6 +241,7 @@ export interface Database {
         Insert: Partial<ProfileExperience>;
         Update: Partial<ProfileExperience>;
       };
+      profile_awards: { Row: ProfileAward; Insert: Partial<ProfileAward>; Update: Partial<ProfileAward> };
       site_settings: { Row: SiteSettings; Insert: Partial<SiteSettings>; Update: Partial<SiteSettings> };
       clients: { Row: Client; Insert: Partial<Client>; Update: Partial<Client> };
     };

@@ -1,16 +1,40 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EmptyState } from "@/components/ui/empty-state";
 import { WorkCard } from "@/components/works/work-card";
 import { WORK_GRID_CLASS } from "@/lib/ui-constants";
-import { primaryViewCount } from "@/lib/view-count";
+import { compareWorksByRanking, rankingViewCount } from "@/lib/view-count";
 import { useLiveData } from "@/lib/live-data-context";
+import { trackEvent } from "@/lib/analytics";
 
 type SortKey = "views" | "date";
 
 const PAGE_SIZE = 24;
+
+/**
+ * <WorksBrowser> 讀取 useSearchParams()，靜態匯出時必須包在 <Suspense> 裡；
+ * 沒有指定 fallback 的話，建置產出的靜態 HTML 在這個區塊會是完全空白
+ * （連搜尋列都不會出現），造成兩個問題：(1) 訪客瀏覽器還沒執行完
+ * JavaScript 前，畫面會有明顯的版面跳動（CLS）；(2) 不會執行 JavaScript
+ * 的搜尋引擎爬蟲，看到的就是一片空白。這個骨架畫面讓靜態 HTML 至少有
+ * 跟實際內容相近的高度與結構，兩個問題都能緩解（但爬蟲仍然看不到真正
+ * 的作品資料——那是因為作品資料本來就只能在瀏覽器執行階段向 Supabase
+ * 讀取，屬於純靜態架構的已知限制，已在 PROJECT_PLAN.md 說明）。
+ */
+export function WorksBrowserSkeleton() {
+  return (
+    <div aria-hidden="true">
+      <div className="mb-6 h-[52px] animate-pulse rounded border-2 border-deep-blue/10 bg-ice-blue/20" />
+      <div className={WORK_GRID_CLASS}>
+        {Array.from({ length: 12 }).map((_, i) => (
+          <div key={i} className="aspect-[9/16] w-full animate-pulse rounded-lg bg-ice-blue/30" />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /**
  * ALL WORKS 頁面的「復古數位檔案瀏覽視窗」互動層——搜尋、產業篩選、
@@ -38,6 +62,8 @@ export function WorksBrowser({
   const { works, categories, contentTypes, clients } = bundle;
   const clientNames = useMemo(() => clients.map((c) => c.name), [clients]);
 
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const paramCategory = searchParams.get("industry");
   const paramContent = searchParams.get("content");
@@ -83,7 +109,7 @@ export function WorksBrowser({
     });
     list = [...list].sort((a, b) =>
       sort === "views"
-        ? (primaryViewCount(b) ?? 0) - (primaryViewCount(a) ?? 0)
+        ? compareWorksByRanking(a, b)
         : new Date(b.published_at ?? 0).getTime() - new Date(a.published_at ?? 0).getTime()
     );
     return list;
@@ -93,6 +119,29 @@ export function WorksBrowser({
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [search, categoryKey, contentTypeKey, clientName, sort]);
+
+  // 搜尋字詞做 debounce 再回報，避免每打一個字就送一次事件
+  useEffect(() => {
+    const term = search.trim();
+    if (!term) return;
+    const timer = setTimeout(() => trackEvent("search", { search_term: term }), 800);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // 把目前的搜尋字／篩選／排序同步進網址查詢字串（用 replace 不留歷史紀錄）：
+  // 從這裡點進單支作品詳情頁後按瀏覽器上一頁，網址會是「離開前那一刻」的
+  // 完整篩選條件，瀏覽器也會一併還原當時的捲動位置，不需要自己另外存捲動值。
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (search.trim()) params.set("q", search.trim());
+    if (categoryKey !== "all") params.set("industry", categoryKey);
+    if (contentTypeKey !== "all") params.set("content", contentTypeKey);
+    if (clientName !== "all") params.set("client", clientName);
+    if (sort !== "views") params.set("sort", sort);
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, categoryKey, contentTypeKey, clientName, sort, pathname]);
 
   const visibleWorks = filtered.slice(0, visibleCount);
 
@@ -110,7 +159,10 @@ export function WorksBrowser({
         />
         <select
           value={categoryKey}
-          onChange={(e) => setCategoryKey(e.target.value)}
+          onChange={(e) => {
+            setCategoryKey(e.target.value);
+            trackEvent("category_click", { category: e.target.value, source: "works_browser_filter" });
+          }}
           className="border-2 border-deep-blue/40 bg-white px-2 py-1.5 text-deep-blue outline-none focus:border-deep-blue"
         >
           <option value="all">全部產業</option>
@@ -122,7 +174,10 @@ export function WorksBrowser({
         </select>
         <select
           value={contentTypeKey}
-          onChange={(e) => setContentTypeKey(e.target.value)}
+          onChange={(e) => {
+            setContentTypeKey(e.target.value);
+            trackEvent("content_type_click", { content_type: e.target.value, source: "works_browser_filter" });
+          }}
           className="border-2 border-deep-blue/40 bg-white px-2 py-1.5 text-deep-blue outline-none focus:border-deep-blue"
         >
           <option value="all">全部內容類型</option>
@@ -134,7 +189,10 @@ export function WorksBrowser({
         </select>
         <select
           value={clientName}
-          onChange={(e) => setClientName(e.target.value)}
+          onChange={(e) => {
+            setClientName(e.target.value);
+            trackEvent("client_click", { client: e.target.value, source: "works_browser_filter" });
+          }}
           className="border-2 border-deep-blue/40 bg-white px-2 py-1.5 text-deep-blue outline-none focus:border-deep-blue"
         >
           <option value="all">全部業主</option>
@@ -147,14 +205,20 @@ export function WorksBrowser({
         <div className="flex items-center gap-1 border-2 border-deep-blue/40 bg-white p-0.5">
           <button
             type="button"
-            onClick={() => setSort("views")}
+            onClick={() => {
+              setSort("views");
+              trackEvent("sort_toggle", { sort_mode: "views", source: "works_browser" });
+            }}
             className={`rounded-sm px-2 py-1 transition ${sort === "views" ? "bg-deep-blue text-white" : "text-deep-blue/60"}`}
           >
             依瀏覽數
           </button>
           <button
             type="button"
-            onClick={() => setSort("date")}
+            onClick={() => {
+              setSort("date");
+              trackEvent("sort_toggle", { sort_mode: "date", source: "works_browser" });
+            }}
             className={`rounded-sm px-2 py-1 transition ${sort === "date" ? "bg-deep-blue text-white" : "text-deep-blue/60"}`}
           >
             依發布日期
@@ -183,7 +247,7 @@ export function WorksBrowser({
               <WorkCard
                 key={work.id}
                 work={work}
-                rank={sort === "views" ? i + 1 : undefined}
+                rank={sort === "views" && rankingViewCount(work) !== null ? i + 1 : undefined}
                 category={work.category_id ? categoryById.get(work.category_id) : undefined}
                 contentType={
                   work.primary_content_type_id ? contentTypeById.get(work.primary_content_type_id) : undefined
@@ -195,7 +259,10 @@ export function WorksBrowser({
             <div className="mt-6 flex justify-center">
               <button
                 type="button"
-                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                onClick={() => {
+                  setVisibleCount((c) => c + PAGE_SIZE);
+                  trackEvent("load_more_works", { visible_count: visibleCount + PAGE_SIZE });
+                }}
                 className="rounded-full border-2 border-deep-blue px-6 py-2 text-sm font-bold text-deep-blue transition hover:bg-ice-blue/40"
               >
                 載入更多（{filtered.length - visibleCount} 支）

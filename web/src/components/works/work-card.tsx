@@ -2,24 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { CATEGORY_TAG_CLASS, CLIENT_TAG_CLASS, CONTENT_TAG_CLASS } from "@/lib/ui-constants";
 import { categoryHref, clientHref, contentTypeHref, workHref } from "@/lib/urls";
+import { formatPublishedDate, formatViewCount } from "@/lib/format";
 import type { Category, ContentType, Work } from "@/types/database";
-
-function formatViewCount(n: number): string {
-  if (n >= 10_000) return `${(n / 10_000).toFixed(1)}萬`;
-  return n.toLocaleString();
-}
-
-function formatPublishedDate(publishedAt: string | null, precision: string | null): string | null {
-  if (!publishedAt) return null;
-  const date = new Date(publishedAt);
-  if (Number.isNaN(date.getTime())) return null;
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-  if (precision === "day") return `${year}年${month}月${day}日`;
-  if (precision === "month") return `${year}年${month}月`;
-  return `${year}年`;
-}
 
 /**
  * 全站統一的 9:16 直式作品卡片——排行榜、近期作品、作品總覽、產業分類頁、

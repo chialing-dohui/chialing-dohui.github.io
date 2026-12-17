@@ -20,6 +20,8 @@ import {
   homeWorksCardVisibilityClass,
 } from "@/lib/ui-constants";
 import { useLiveData } from "@/lib/live-data-context";
+import { trackEvent } from "@/lib/analytics";
+import { rankingViewCount } from "@/lib/view-count";
 import { selectLatestWorks, selectRankedWorks, selectRankingLastSyncedAt } from "@/lib/works-selectors";
 import type { Category, ContentType } from "@/types/database";
 
@@ -78,10 +80,10 @@ export function HomeContent() {
       <section className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:gap-10">
         <div className="relative w-full space-y-2 sm:w-[48%]">
           <Image
-            src="/design/hero-dv-camera.png"
+            src="/design/hero-dv-camera.webp"
             alt=""
-            width={1245}
-            height={926}
+            width={260}
+            height={193}
             className="absolute -left-4 -top-9 hidden w-16 -rotate-6 sm:block lg:w-20 lg:-top-11"
             aria-hidden="true"
           />
@@ -111,6 +113,7 @@ export function HomeContent() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("course_signup_click", { source: "home_hero" })}
                   className="rounded-full border border-deep-blue/30 bg-ice-blue/40 px-2.5 py-1 font-mono text-[11px] font-medium text-deep-blue/80 transition hover:border-deep-blue hover:bg-ice-blue/70"
                 >
                   {s.label}
@@ -136,6 +139,7 @@ export function HomeContent() {
             </Link>
             <Link
               href="/contact"
+              onClick={() => trackEvent("contact_inquiry_click", { source: "home_hero" })}
               className="rounded-full border-2 border-deep-blue px-5 py-2 text-sm font-bold text-deep-blue transition hover:bg-ice-blue/40"
             >
               合作洽詢
@@ -145,10 +149,10 @@ export function HomeContent() {
 
         <div className="hidden sm:block sm:w-[38%]">
           <Image
-            src="/design/hero-collage.png"
+            src="/design/hero-collage.webp"
             alt="CD 隨身聽與翻蓋手機的 Y2K 視覺拼貼"
-            width={1368}
-            height={1029}
+            width={1200}
+            height={903}
             priority
             className="h-auto w-full"
           />
@@ -172,7 +176,10 @@ export function HomeContent() {
                 <button
                   key={opt.key}
                   type="button"
-                  onClick={() => setSortMode(opt.key)}
+                  onClick={() => {
+                    setSortMode(opt.key);
+                    trackEvent("sort_toggle", { sort_mode: opt.key, source: "home_works" });
+                  }}
                   className={`rounded-full px-3 py-1.5 font-mono font-bold transition ${
                     sortMode === opt.key ? "bg-deep-blue text-white shadow-chrome" : "text-deep-blue/50 hover:text-deep-blue"
                   }`}
@@ -181,7 +188,11 @@ export function HomeContent() {
                 </button>
               ))}
             </div>
-            <Link href="/works" className="font-mono text-xs font-bold text-deep-blue hover:underline">
+            <Link
+              href="/works"
+              onClick={() => trackEvent("view_all_works_click", { source: "home_works_top" })}
+              className="font-mono text-xs font-bold text-deep-blue hover:underline"
+            >
               瀏覽全部作品 →
             </Link>
           </div>
@@ -194,7 +205,7 @@ export function HomeContent() {
                   <div key={work.id} className={homeWorksCardVisibilityClass(i)}>
                     <WorkCard
                       work={work}
-                      rank={sortMode === "views" ? i + 1 : undefined}
+                      rank={sortMode === "views" && rankingViewCount(work) !== null ? i + 1 : undefined}
                       category={categoryOf(work.category_id)}
                       contentType={contentTypeOf(work.primary_content_type_id)}
                     />
@@ -209,6 +220,7 @@ export function HomeContent() {
               <div className="mt-6 flex justify-center">
                 <Link
                   href="/works"
+                  onClick={() => trackEvent("view_all_works_click", { source: "home_works_bottom" })}
                   className="rounded-full border-2 border-deep-blue bg-deep-blue px-6 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
                 >
                   瀏覽全部作品 →
@@ -292,7 +304,9 @@ export function HomeContent() {
       {/* 6｜About Me——內容與 /about 獨立頁共用同一份資料（見 lib/profile-data.ts） */}
       <section id="about" className="scroll-mt-24">
         <SectionTitle as="h2" titleKey="about" className="mb-5" />
-        {bundle.profile && <AboutMeSection profile={bundle.profile.profile} />}
+        {bundle.profile && (
+          <AboutMeSection profile={bundle.profile.profile} awards={bundle.profile.awards} />
+        )}
       </section>
     </div>
   );

@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { describeAdminError } from "@/lib/admin-error";
+import { resizeImageForUpload } from "@/lib/image-resize";
 import { PROFILE_ID } from "@/lib/profile-constants";
 import { AboutMeSection } from "@/components/about/about-me-section";
-import type { ContentStatus, ProfileCase, ProfileExperience, SiteProfile } from "@/types/database";
+import { AwardsEditor } from "@/components/admin/awards-editor";
+import type { ContentStatus, ProfileAward, ProfileCase, ProfileExperience, SiteProfile } from "@/types/database";
 
 type EditableCase = { key: string; label: string };
 type EditableExperience = { key: string; content: string };
@@ -44,10 +46,12 @@ export function ProfileEditor({
   initialProfile,
   initialCases,
   initialExperience,
+  initialAwards,
 }: {
   initialProfile: SiteProfile | null;
   initialCases: ProfileCase[];
   initialExperience: ProfileExperience[];
+  initialAwards: ProfileAward[];
 }) {
   const [profile, setProfile] = useState<SiteProfile>(initialProfile ?? emptyProfile());
   const [cases, setCases] = useState<EditableCase[]>(
@@ -78,9 +82,10 @@ export function ProfileEditor({
     try {
       const supabase = createClient();
       const oldPath = storagePathFromUrl(profile.avatar_url);
-      const ext = file.name.split(".").pop() || "png";
+      const uploadFile = await resizeImageForUpload(file);
+      const ext = uploadFile.name.split(".").pop() || "png";
       const path = `avatar/${Date.now()}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from("media").upload(path, file, { upsert: true });
+      const { error: uploadError } = await supabase.storage.from("media").upload(path, uploadFile, { upsert: true });
       if (uploadError) throw uploadError;
       const { data } = supabase.storage.from("media").getPublicUrl(path);
       update("avatar_url", data.publicUrl);
@@ -337,6 +342,9 @@ export function ProfileEditor({
           setText={(item, content) => ({ ...item, content })}
           moveItem={moveItem}
         />
+
+        {/* 獲獎紀錄——逐列獨立儲存，不綁在下方的「儲存草稿／發布」按鈕上 */}
+        <AwardsEditor initialAwards={initialAwards} />
 
         <div className="flex gap-2 pt-2">
           <button

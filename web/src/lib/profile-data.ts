@@ -6,7 +6,7 @@ import {
   LOCAL_PROFILE_EXPERIENCE,
 } from "@/lib/data/local-profile";
 import { PROFILE_ID } from "@/lib/profile-constants";
-import type { ProfileCase, ProfileExperience, SiteProfile } from "@/types/database";
+import type { ProfileAward, ProfileCase, ProfileExperience, SiteProfile } from "@/types/database";
 
 export { PROFILE_ID };
 
@@ -14,6 +14,7 @@ export interface AboutProfile {
   profile: SiteProfile;
   cases: ProfileCase[];
   experience: ProfileExperience[];
+  awards: ProfileAward[];
 }
 
 function localFallback(): AboutProfile {
@@ -46,6 +47,9 @@ function localFallback(): AboutProfile {
       sort_order: i,
       created_at: now,
     })),
+    // 獲獎紀錄完全由 Supabase 的 profile_awards 表管理，本機備援模式沒有對應
+    // 的寫死資料可用，寧可顯示「沒有獎項」也不要編造內容。
+    awards: [],
   };
 }
 
@@ -66,15 +70,22 @@ export async function getAboutProfile(): Promise<{ data: AboutProfile; source: "
         .maybeSingle<SiteProfile>();
 
       if (profile) {
-        const [{ data: cases }, { data: experience }] = await Promise.all([
+        const [{ data: cases }, { data: experience }, { data: awards }] = await Promise.all([
           supabase.from("profile_cases").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
           supabase.from("profile_experience").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
+          supabase
+            .from("profile_awards")
+            .select("*")
+            .eq("profile_id", PROFILE_ID)
+            .eq("is_visible", true)
+            .order("sort_order"),
         ]);
         return {
           data: {
             profile,
             cases: (cases ?? []) as ProfileCase[],
             experience: (experience ?? []) as ProfileExperience[],
+            awards: (awards ?? []) as ProfileAward[],
           },
           source: "supabase",
         };

@@ -5,20 +5,25 @@ import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { PROFILE_ID } from "@/lib/profile-constants";
 import { ProfileEditor } from "@/components/admin/profile-editor";
 import { useAdminQuery } from "@/lib/use-admin-query";
-import type { ProfileCase, ProfileExperience, SiteProfile } from "@/types/database";
+import type { ProfileAward, ProfileCase, ProfileExperience, SiteProfile } from "@/types/database";
 
 async function fetchProfileData() {
   const supabase = createClient();
-  const [{ data: profile, error }, { data: cases }, { data: experience }] = await Promise.all([
+  const [{ data: profile, error }, { data: cases }, { data: experience }, { data: awards }] = await Promise.all([
     supabase.from("site_profile").select("*").eq("id", PROFILE_ID).maybeSingle<SiteProfile>(),
     supabase.from("profile_cases").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
     supabase.from("profile_experience").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
+    // profile_awards 是後來才新增的表：還沒套用 0013 migration 時這裡會查詢失敗，
+    // 但不應該讓整個「個人品牌管理」頁面因此打不開，所以不檢查這一個查詢的 error，
+    // 安全退回空陣列即可（下方新增獎項存檔時若表不存在才會提示錯誤）。
+    supabase.from("profile_awards").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
   ]);
   if (error) throw error;
   return {
     profile: profile as SiteProfile | null,
     cases: (cases ?? []) as ProfileCase[],
     experience: (experience ?? []) as ProfileExperience[],
+    awards: (awards ?? []) as ProfileAward[],
   };
 }
 
@@ -52,6 +57,11 @@ export default function AdminProfilePage() {
   }
 
   return (
-    <ProfileEditor initialProfile={data.profile} initialCases={data.cases} initialExperience={data.experience} />
+    <ProfileEditor
+      initialProfile={data.profile}
+      initialCases={data.cases}
+      initialExperience={data.experience}
+      initialAwards={data.awards}
+    />
   );
 }

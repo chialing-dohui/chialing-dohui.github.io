@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useLiveData } from "@/lib/live-data-context";
+import { trackEvent } from "@/lib/analytics";
 
 /** 獨立「聯絡」頁內容——Client Component，讀取即時的 site_settings，後台改完文案/聯絡方式訪客重新整理即可看到。 */
 export function ContactContent() {
@@ -10,6 +12,9 @@ export function ContactContent() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-5 py-16 text-center">
+      <Link href="/works" className="inline-block font-mono text-xs font-bold text-deep-blue hover:underline">
+        ← 返回作品集
+      </Link>
       {settings.contact_tagline && <p className="text-sm text-deep-blue/60">{settings.contact_tagline}</p>}
       {settings.contact_intro_text && (
         <p className="mx-auto max-w-md text-sm text-deep-blue/80">{settings.contact_intro_text}</p>
@@ -33,6 +38,7 @@ export function ContactContent() {
           <a
             className="rounded-full border-2 border-deep-blue bg-deep-blue px-5 py-2 font-bold text-white underline-offset-4 transition hover:opacity-90"
             href={`mailto:${settings.contact_email}`}
+            onClick={() => trackEvent("contact_inquiry_click", { source: "contact_page", method: "email" })}
           >
             {settings.contact_email}
           </a>
@@ -43,6 +49,7 @@ export function ContactContent() {
             href={settings.contact_instagram_url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackEvent("social_link_click", { platform: "instagram", source: "contact_page" })}
           >
             @dohui_diary (Instagram)
           </a>
@@ -53,6 +60,7 @@ export function ContactContent() {
             href={settings.contact_threads_url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackEvent("social_link_click", { platform: "threads", source: "contact_page" })}
           >
             @dohui_diary (Threads)
           </a>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StampCard } from "@/components/ui/stamp-frame";
 import { contentTypeHref } from "@/lib/urls";
+import { trackEvent } from "@/lib/analytics";
 import type { ContentType } from "@/types/database";
 
 /**
@@ -10,7 +11,11 @@ import type { ContentType } from "@/types/database";
  */
 export function ContentTypeCard({ contentType }: { contentType: ContentType }) {
   return (
-    <Link href={contentTypeHref(contentType.key)} className="block">
+    <Link
+      href={contentTypeHref(contentType.key)}
+      className="block"
+      onClick={() => trackEvent("content_type_click", { content_type: contentType.key, source: "home_browse" })}
+    >
       <StampCard className="flex items-center gap-3 p-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-deep-blue bg-ice-blue/50 text-lg text-deep-blue">
           {contentType.icon ?? "✦"}

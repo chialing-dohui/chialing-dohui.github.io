@@ -1184,3 +1184,27 @@ GitHub Pages 只能放純靜態檔案，沒有 Node.js 伺服器。原本的程�
 ---
 
 *本文件會隨著您的回覆與每個開發階段持續更新版本。*
+
+## 26. 七大項全面優化：排序統一／作品詳情頁改版／返回導覽／首頁16支作品／AWARDS／SEO+GA4／效能（2026-12-17）
+
+完整過程記錄於 `DEVELOPMENT_LOG.md`「第二十三輪」。重點摘要：
+
+- 觀看數排序統一成單一共用函式，全站一致（IG觀看數→典藏歷史觀看數→無資料排最後）。
+- 作品詳情頁依設計稿改版（桌機兩欄黏性封面／IG-YT分開大數字卡／Related Works相關作品區）。
+- 全站補齊返回導覽，`/works/` 篩選狀態透過網址同步，瀏覽器「上一頁」可還原篩選與捲動位置。
+- 修正首頁WORKS區塊被誤濾到只剩8支的bug，桌機恢復滿16支。
+- 新增 `profile_awards` 資料表＋後台CRUD＋前台顯示（ABOUT ME頁），**尚待您執行** [0013_profile_awards.sql](supabase/migrations/0013_profile_awards.sql)；`scripts/check-schema.mjs` 已同步新增檢查項目。
+- SEO：Organization/BreadcrumbList結構化資料、`/work/?id=`後備頁與`/admin`整段noindex、sitemap補齊內容類型/業主頁；誠實揭露「純前端抓取Supabase」架構下，分類/業主/查詢字串頁面對搜尋引擎仍是空白，無法索引部署後才發布的新作品。
+- GA4：完整事件架構＋同意橫幅＋後台與本機自動排除，需您提供 Measurement ID。
+- 效能：Lighthouse實測首頁 Performance 52→100（修正兩張過大設計素材圖），全部作品頁 CLS 0.226→0.075（Suspense補骨架畫面）；新上傳圖片自動壓縮，既有雲端素材維持原樣未經同意不處理。
+
+### 26.1 回歸測試清單（本輪新增，沿用25.2並補充跨裝置寬度）
+
+- [x] `npx tsc --noEmit`／`npm run lint`／`npm run build`／`STATIC_EXPORT=true npm run build` 皆通過
+- [x] `node scripts/check-schema.mjs` 顯示 `profile_awards` 尚未建立（預期中，不影響其他表皆✅）
+- [x] 桌機1280px／平板768px／手機390px：首頁、全部作品、分類/內容/業主頁、作品詳情頁、關於我、聯絡頁皆正常顯示
+- [x] 搜尋／篩選／排序切換功能正常，網址同步，瀏覽器「上一頁」還原篩選與捲動位置
+- [x] 作品詳情頁 Related Works（同業主優先、退而找同內容類型）、「更多「業主」的作品」連結正常
+- [ ] 後台登入與作品/分類/業主/個人品牌 CRUD 實測（需您用正式帳密在正式網址測試，安全規則下我不會輸入您的密碼）
+- [ ] 執行 `0013_profile_awards.sql` 後，確認 ABOUT ME 頁面正確顯示獎項
+- [ ] 設定 GA4 Measurement ID 後，確認瀏覽器開發者工具能看到 `page_view`/自訂事件送出

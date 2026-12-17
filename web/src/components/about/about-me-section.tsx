@@ -1,13 +1,16 @@
 import Image from "next/image";
 import { RetroWindow } from "@/components/ui/retro-window";
 import { InlineLinkText } from "@/components/about/inline-links";
-import type { SiteProfile } from "@/types/database";
+import type { ProfileAward, SiteProfile } from "@/types/database";
 
 export function AboutMeSection({
   profile,
+  awards = [],
   as = "h3",
 }: {
   profile: SiteProfile;
+  /** 獲獎紀錄——沒有傳入時（例如還沒套用 profile_awards migration）就不顯示這段，不是錯誤。 */
+  awards?: ProfileAward[];
   /**
    * 姓名標題的 HTML 標籤層級：首頁已經用 SectionTitle 的 h2 當作「ABOUT ME」區塊標題，
    * 這裡預設用 h3 往下一層；獨立 /about 頁面的 SectionTitle 本身是整頁的 h1，
@@ -64,6 +67,38 @@ export function AboutMeSection({
               </p>
             )}
           </div>
+
+          {awards.length > 0 && (
+            <div className="space-y-1.5 border-t border-deep-blue/10 pt-3">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-deep-blue/50">
+                Awards
+              </p>
+              <ul className="space-y-1">
+                {awards.map((a) => (
+                  <li key={a.id} className="flex items-start gap-1.5 text-sm text-deep-blue/80">
+                    <span aria-hidden="true" className="mt-0.5 shrink-0">
+                      🏆
+                    </span>
+                    <span>
+                      {a.year && <span className="font-mono text-xs text-deep-blue/50">{a.year} · </span>}
+                      <span className="font-semibold text-deep-blue">{a.organizer}</span> {a.name}
+                      {a.link_url && (
+                        <a
+                          href={a.link_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-1 font-mono text-xs text-deep-blue/50 hover:underline"
+                        >
+                          →
+                        </a>
+                      )}
+                      {a.description && <span className="block text-xs text-deep-blue/50">{a.description}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </RetroWindow>

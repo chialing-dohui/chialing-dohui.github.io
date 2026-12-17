@@ -59,6 +59,23 @@ export function absoluteUrl(path: string): string {
 const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const PROFILE_ID = `${SITE_URL}/#profile`;
+const ORG_ID = `${SITE_URL}/#organization`;
+
+/**
+ * 公司名稱沿用個人簡介文案裡既有、已經公開使用的真實名稱（見
+ * supabase/migrations/0005_profile_schema.sql 的種子資料「加個零文化傳播
+ * 有限公司創辦人」一句），不是另外編造的登記資料。
+ */
+export function buildOrganizationJsonLd() {
+  return {
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: "加個零文化傳播有限公司",
+    url: SITE_URL,
+    founder: { "@id": PERSON_ID },
+    sameAs: [SITE.instagram, SITE.threads],
+  };
+}
 
 export function buildPersonJsonLd() {
   return {
@@ -71,7 +88,7 @@ export function buildPersonJsonLd() {
     url: SITE_URL,
     email: SITE.email,
     sameAs: [SITE.instagram, SITE.threads],
-    worksFor: { "@type": "Organization", name: "Plus Zero Planet" },
+    worksFor: { "@id": ORG_ID },
   };
 }
 
@@ -97,11 +114,28 @@ export function buildProfilePageJsonLd() {
   };
 }
 
-/** Root layout 注入的靜態 @graph（Person + WebSite + ProfilePage）。 */
+/** Root layout 注入的靜態 @graph（Person + Organization + WebSite + ProfilePage）。 */
 export function buildSiteJsonLdGraph() {
   return {
     "@context": "https://schema.org",
-    "@graph": [buildPersonJsonLd(), buildWebsiteJsonLd(), buildProfilePageJsonLd()],
+    "@graph": [buildPersonJsonLd(), buildOrganizationJsonLd(), buildWebsiteJsonLd(), buildProfilePageJsonLd()],
+  };
+}
+
+/**
+ * 頁面導覽階層結構化資料——只用網址路徑本身已經代表的真實階層關係
+ * （例如「首頁 > 全部作品 > 產業分類名稱」），不捏造內容。
+ */
+export function buildBreadcrumbJsonLd(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
   };
 }
 

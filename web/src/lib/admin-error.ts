@@ -31,6 +31,9 @@ export function describeAdminError(action: string, e: unknown): string {
   const code = err.code;
   const msg = err.message ?? "";
 
+  if (code === "42P01" || /relation .* does not exist/i.test(msg)) {
+    return `${action}失敗：資料庫尚未建立對應的資料表（${msg.match(/relation "?([\w.]+)"?/i)?.[1] ?? msg}）。請確認最新的 SQL migration 已經在 Supabase SQL Editor 執行。`;
+  }
   if (code === "42703" || /column .* does not exist/i.test(msg)) {
     return `${action}失敗：資料庫結構尚未更新（缺少欄位：${msg.match(/column "?([\w.]+)"?/i)?.[1] ?? msg}）。請確認最新的 SQL migration 已經在 Supabase SQL Editor 執行。`;
   }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SITE, SITE_URL, absoluteUrl, buildSiteJsonLdGraph } from "@/lib/seo";
+import { Analytics } from "@/components/analytics/analytics";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -82,6 +83,7 @@ export default function RootLayout({
         }}
       >
         {children}
+        <Analytics />
         <script
           type="application/ld+json"
           // eslint-disable-next-line react/no-danger

@@ -246,8 +246,8 @@ export async function getFeaturedWorks(limit = 6): Promise<{ works: Work[]; sour
 
 /**
  * 全站所有已發佈作品，業主索引統計與「作品總覽」頁共用這份資料。
- * 預設排序依「代表瀏覽數」（Instagram優先，沒有的話用YouTube，見 primaryViewCount）由高到低——
- * 這裡不像 getRankedWorks 限定只看 Instagram，因為這是全部作品的總覽，不是排行榜。
+ * 排序跟首頁 WORKS 共用同一套規則（見 lib/view-count.ts 的 compareWorksByRanking），
+ * 沒有有效排名數據的作品一樣會出現在這裡，只是排在後面、不給假排名。
  */
 export async function getAllWorks(): Promise<{ works: Work[]; source: "supabase" | "local" }> {
   if (isSupabaseConfigured()) {

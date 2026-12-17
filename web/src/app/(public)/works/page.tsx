@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
-import { WorksBrowser } from "@/components/works/works-browser";
+import { WorksBrowser, WorksBrowserSkeleton } from "@/components/works/works-browser";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd } from "@/lib/seo";
+
+const DESCRIPTION = "張嘉玲全站作品，可依產業、內容類型、業主搜尋與排序。";
 
 export const metadata: Metadata = {
   title: "全部作品",
-  description: "張嘉玲全站作品，可依產業、內容類型、業主搜尋與排序。",
+  description: DESCRIPTION,
   alternates: { canonical: "/works" },
+  openGraph: { title: "全部作品｜張嘉玲", description: DESCRIPTION },
 };
 
 /**
@@ -22,10 +27,16 @@ export default function AllWorksPage() {
   return (
     <div className="px-4 py-8 sm:px-8 sm:py-10">
       <RetroRankingWindow titleKey="works" titleAs="h1">
-        <Suspense>
+        <Suspense fallback={<WorksBrowserSkeleton />}>
           <WorksBrowser />
         </Suspense>
       </RetroRankingWindow>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "首頁", path: "/" },
+          { name: "全部作品", path: "/works" },
+        ])}
+      />
     </div>
   );
 }

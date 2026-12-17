@@ -7,6 +7,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { workHref } from "@/lib/urls";
 import { describeAdminError } from "@/lib/admin-error";
+import { resizeImageForUpload } from "@/lib/image-resize";
 import { extractYoutubeVideoId, fetchYoutubeThumbnailUrl } from "@/lib/youtube-oembed";
 import { fetchYoutubeViewCount, isYoutubeApiConfigured } from "@/lib/youtube-views";
 import type {
@@ -120,9 +121,12 @@ export function WorkForm({
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const supabase: any = createClient();
-      const ext = file.name.split(".").pop() ?? "jpg";
+      // 手機直出的原圖常常好幾MB又過寬，先在瀏覽器裡縮小、轉成WebP再上傳，
+      // 減少訪客看作品時要下載的封面圖檔案大小（已經夠小的圖片維持原檔）。
+      const uploadFile = await resizeImageForUpload(file);
+      const ext = uploadFile.name.split(".").pop() ?? "jpg";
       const path = `works/${Date.now()}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from("media").upload(path, file, { upsert: true });
+      const { error: uploadError } = await supabase.storage.from("media").upload(path, uploadFile, { upsert: true });
       if (uploadError) throw uploadError;
       const { data: publicUrlData } = supabase.storage.from("media").getPublicUrl(path);
       const oldPath = storagePathFromUrl(form.cover_image_url);

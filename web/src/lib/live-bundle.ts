@@ -5,6 +5,7 @@ import type {
   Category,
   Client as ClientRow,
   ContentType,
+  ProfileAward,
   ProfileCase,
   ProfileExperience,
   SiteProfile,
@@ -55,8 +56,19 @@ export async function fetchLiveBundle(): Promise<{ patch: Partial<LiveBundle>; f
     }
   }
 
-  const [works, categories, contentTypes, clientRows, workTagRows, workOutcomeRows, settings, profile, cases, experience] =
-    await Promise.all([
+  const [
+    works,
+    categories,
+    contentTypes,
+    clientRows,
+    workTagRows,
+    workOutcomeRows,
+    settings,
+    profile,
+    cases,
+    experience,
+    awards,
+  ] = await Promise.all([
       safe("works", async () => {
         const { data, error } = await supabase.from("works").select("*").eq("status", "published").limit(500);
         if (error) throw error;
@@ -133,6 +145,16 @@ export async function fetchLiveBundle(): Promise<{ patch: Partial<LiveBundle>; f
         if (error) throw error;
         return (data ?? []) as ProfileExperience[];
       }),
+      safe("profile_awards", async () => {
+        const { data, error } = await supabase
+          .from("profile_awards")
+          .select("*")
+          .eq("profile_id", PROFILE_ID)
+          .eq("is_visible", true)
+          .order("sort_order");
+        if (error) throw error;
+        return (data ?? []) as ProfileAward[];
+      }),
     ]);
 
   const patch: Partial<LiveBundle> = {};
@@ -185,7 +207,10 @@ export async function fetchLiveBundle(): Promise<{ patch: Partial<LiveBundle>; f
   // 「關於我」的主文、代表案例、經歷是三張分開的表，同樣只在三個都成功時才整批
   // 替換，避免「新的主文文字」配上「舊的代表案例清單」這種兜不起來的組合。
   if (profile !== undefined && cases !== undefined && experience !== undefined) {
-    patch.profile = profile ? { profile, cases, experience } : null;
+    // awards 獨立判斷：profile_awards 這張表是後來才新增的，如果還沒執行對應的
+    // migration（表不存在），讓它安全退回空陣列就好，不要因為這一張新表還沒
+    // 就緒，連帶卡住「主文／代表案例／經歷」這三張早就存在的表的即時更新。
+    patch.profile = profile ? { profile, cases, experience, awards: awards ?? [] } : null;
   }
 
   return { patch, failedTables };

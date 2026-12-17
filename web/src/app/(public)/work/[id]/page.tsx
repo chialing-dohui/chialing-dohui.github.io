@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { WorkDetailView } from "@/components/works/work-detail-view";
-import { buildWorkVideoJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildWorkVideoJsonLd } from "@/lib/seo";
 import { getAllWorks, getWorkById } from "@/lib/works-data";
 
 export async function generateStaticParams() {
@@ -39,10 +40,13 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
   return (
     <>
       <WorkDetailView id={id} />
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildWorkVideoJsonLd(work)) }}
+      <JsonLd data={buildWorkVideoJsonLd(work)} />
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "首頁", path: "/" },
+          { name: "全部作品", path: "/works" },
+          { name: work.title, path: `/work/${work.id}` },
+        ])}
       />
     </>
   );

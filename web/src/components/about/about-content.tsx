@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { SectionTitle } from "@/components/ui/section-title";
 import { AboutMeSection } from "@/components/about/about-me-section";
 import { SITE } from "@/lib/seo";
@@ -12,11 +13,14 @@ export function AboutContent() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-5 py-16">
+      <Link href="/works" className="inline-block font-mono text-xs font-bold text-deep-blue hover:underline">
+        ← 返回作品集
+      </Link>
       <div className="space-y-1 text-center">
         <SectionTitle as="h1" titleKey="about" priority />
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-deep-blue/60">{SITE.jobTitle}</p>
       </div>
-      <AboutMeSection as="h2" profile={bundle.profile.profile} />
+      <AboutMeSection as="h2" profile={bundle.profile.profile} awards={bundle.profile.awards} />
     </div>
   );
 }

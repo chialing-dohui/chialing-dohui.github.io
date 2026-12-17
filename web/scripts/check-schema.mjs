@@ -47,6 +47,7 @@ const TABLE_COLUMNS = {
   site_profile: ["id", "name_zh", "name_en", "title_primary", "subtitle", "bio_paragraphs", "current_role_text", "avatar_url", "status"],
   profile_cases: ["id", "profile_id", "label", "sort_order"],
   profile_experience: ["id", "profile_id", "sort_order"],
+  profile_awards: ["id", "profile_id", "name", "organizer", "year", "description", "link_url", "sort_order", "is_visible"],
   site_settings: [
     "id", "announcement_enabled", "announcement_text", "announcement_url",
     "contact_tagline", "contact_email", "contact_instagram_url", "contact_threads_url",
@@ -65,7 +66,7 @@ async function checkTable(table, columns) {
     const missing = body.message?.match(/column ([\w.]+) does not exist/i)?.[1] ?? body.message;
     return { ok: false, reason: `缺少欄位：${missing}` };
   }
-  if (body?.code === "42P01" || /does not exist/i.test(body?.message ?? "")) {
+  if (body?.code === "42P01" || body?.code === "PGRST205" || /does not exist|could not find the table/i.test(body?.message ?? "")) {
     return { ok: false, reason: `資料表不存在：${body.message}` };
   }
   // 其他錯誤（例如權限）不算「結構」問題，視為結構OK但另外列出提醒
