@@ -1,22 +1,36 @@
 import Link from "next/link";
+import { StampCard } from "@/components/ui/stamp-frame";
 import type { Category } from "@/types/database";
 
 const CATEGORY_ICON: Record<string, string> = {
   film_media: "🎬",
   brand_commercial: "🛍️",
-  personal_life: "🌿",
-  public_affairs: "📢",
+  personal_life: "📷",
+  public_affairs: "📣",
+};
+
+const CATEGORY_EN: Record<string, string> = {
+  film_media: "Film & TV",
+  brand_commercial: "Brand",
+  personal_life: "Lifestyle",
+  public_affairs: "Public Issue",
 };
 
 export function CategoryCard({ category }: { category: Category }) {
   return (
-    <Link
-      href={`/works/${category.key}`}
-      className="group block rounded-xl border border-deep-blue/10 bg-white p-6 text-center transition hover:-translate-y-0.5 hover:border-ice-blue hover:shadow-chrome"
-    >
-      <span className="text-3xl">{CATEGORY_ICON[category.key] ?? "✨"}</span>
-      <p className="mt-3 font-semibold text-deep-blue">{category.display_name_short}</p>
-      <p className="mt-1 text-xs text-deep-blue/40">{category.display_name_full}</p>
+    <Link href={`/works/${category.key}`} className="block">
+      <StampCard className="flex items-center gap-3 p-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-deep-blue bg-ice-blue/50 text-lg">
+          {CATEGORY_ICON[category.key] ?? "✨"}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-bold text-deep-blue">{category.display_name_full}</span>
+          <span className="block font-mono text-[11px] text-deep-blue/50">
+            {CATEGORY_EN[category.key] ?? ""}
+          </span>
+        </span>
+        <span className="font-mono text-deep-blue/60">→</span>
+      </StampCard>
     </Link>
   );
 }

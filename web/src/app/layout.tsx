@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-  themeColor: "#13264B",
+  themeColor: "#182569",
 };
 
 export default function RootLayout({
@@ -54,7 +54,13 @@ export default function RootLayout({
   return (
     <html lang="zh-Hant">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-mist-white text-deep-blue`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased text-deep-blue`}
+        style={{
+          backgroundImage: "url(/design/background-texture.webp)",
+          backgroundRepeat: "repeat",
+          backgroundSize: "480px auto",
+          backgroundAttachment: "fixed",
+        }}
       >
         {children}
         <script

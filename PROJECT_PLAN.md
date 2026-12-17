@@ -1,11 +1,12 @@
 # 個人短影音作品集網站（Portfolio CMS）開發計畫
 
-> 版本：v0.8（Phase 3 前台視覺初版完成，待您實際瀏覽確認；尚未進入 Phase 4）
+> 版本：v0.9（Phase 3 Pixel-perfect 視覺驗收稿還原完成，待您實際瀏覽確認；尚未進入 Phase 4）
 > 撰寫對象：沒有工程背景的網站擁有者（您）
 > 目標：先把「要做什麼」「怎麼做」想清楚，確認後才開始動工
 
 ## 版本紀錄
 
+- **v0.9**：依您提供的 `design-reference/portfolio-final-design.png` 高擬真驗收稿與獨立素材，Pixel-perfect 還原前台視覺（見第14.4節，取代14.3方向），8支作品改用真實 migration-assets 資料顯示（不等 Supabase），詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.8**：完成 Phase 3 前台視覺初版（設計系統、首頁／分類頁／詳情頁／特殊企劃頁重作、SEO與結構化資料遷移、Git結構整理與本機commit），詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) 與對話中的完整 Phase 3 報告。**只在本機開發，沒有修改正式網站、沒有推送到任何 GitHub 倉庫、沒有部署、沒有購買任何服務。**
 - **v0.7**：完成 Phase 2（專案環境建置／Supabase Schema／RLS／後台登入／資料匯入機制／本機預覽），詳見第15節「Phase 2 執行紀錄」。**只在本機建置，沒有修改正式網站、沒有推送到任何 GitHub 倉庫、沒有部署、沒有購買任何服務。**
 - **v0.6**：記錄 Phase 2 最新視覺設計決策（Minimal Y2K × Chrome Typography，見第14節），並開始執行 Phase 2（專案環境建置、Supabase 資料庫 Schema、後台登入與 RLS 規劃、作品資料匯入機制）。
@@ -525,6 +526,26 @@ Phase 8（未來）　Instagram Graph API 串接
 | 首頁結構 | 首頁第一個主要內容區塊**仍是 Reels 瀏覽數排行榜**，這點不變 |
 | RWD | 桌機版與手機版**須分別獨立考量閱讀體驗**，不是只靠斷點縮放版型 |
 | 特殊企劃內容 | 系列名稱、完整介紹、額外圖片與影片，**由您之後透過後台自行補充**，Phase 2／Phase 3 不會預先寫死任何內容，只確保資料結構與後台功能支援得住 |
+
+### 14.4 ⭐ 最新且唯一的正式視覺驗收標準（取代 14.3 的「簡約降低裝飾密度」方向）
+
+> 2026-12-17 更新：您提供了高擬真驗收稿，**本節取代 14.3** 成為目前唯一的正式視覺標準。14.1／14.2／14.3 保留作為設計過程的歷史紀錄，但往後任何視覺調整都以本節＋下方圖檔為準，不再套用 14.3「降低裝飾密度」的方向——這次是**完整還原裝飾密度**，不是再簡化。
+
+- **驗收稿**：`design-reference/portfolio-final-design.png`（高擬真設計稿，不是風格參考，須 pixel-perfect 還原）
+- **獨立素材**：`design-reference/assets/`
+  - `background-texture.webp` → 網站外層背景（`web/public/design/background-texture.webp`，`body` 背景紋理）
+  - `brand-wordmark.png` → Hero 大型品牌字標（直接使用圖檔，**沒有**用 CSS 字體重新繪製）
+  - `hero-collage.png` → Hero 右側 CD／翻蓋手機視覺拼貼
+  - `hero-dv-camera.png` → Hero 左上角復古攝影機裝飾
+  - `star.svg` → 星芒裝飾（直接引用原始 SVG 檔案）
+- **白色郵票齒孔畫布**：用 CSS `mask`（`.stamp-edge`，見 `web/src/app/globals.css`）在四邊即時「打洞」，讓背景紋理透出來，不是用圖片假裝
+- **排行榜復古視窗**：`RetroRankingWindow` 元件還原多層外框堆疊、標題列（最小化／放大／關閉圖示）、右下角像素游標裝飾
+- **四大產業分類郵票齒孔卡片**：`StampCard` 元件 + 圓形圖示徽章
+- **資料規則**：畫面上的8支作品、瀏覽數、分類標籤**全部來自 `migration-assets` 真實資料**（`web/src/lib/data/local-works.ts`），不是驗收稿裡的示意數字；不需要等 Supabase 連接完成，前台本來就會顯示這些真實資料（見 `web/src/lib/works-data.ts` 的備援機制說明）
+- **已知無法 100% 還原的部分**：
+  - 區塊英文大標題（REELS RANKING／BROWSE BY INDUSTRY／LATEST WORKS）的字體——驗收稿用的是特定的粗體斜向英文字型，但沒有提供可重複使用的字型檔案（`brand-wordmark.png` 只是圖片，不是字型檔），所以用系統粗黑體＋寬字距模擬，曲線無法100%相同
+  - 精選案例／特殊企劃區塊——驗收稿本身只畫到 LATEST WORKS 就結束，沒有畫這兩個區塊；為了保留先前已確認的功能，沿用同一套新視覺語言（深藍外框＋同款卡片）延伸呈現，不是照著圖還原（因為沒有圖可以照）
+  - Hero 區塊在手機版（寬度 < 640px）隱藏了攝影機與拼貼視覺，只保留品牌字標與文字，避免小螢幕過度擁擠——驗收稿本身沒有畫手機版，這是獨立的手機版判斷
 
 ---
 

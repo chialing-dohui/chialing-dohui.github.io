@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChromeHeading } from "@/components/ui/chrome-heading";
 
 const NAV_ITEMS = [
   { href: "/works/film_media", label: "影視娛樂" },
@@ -17,20 +16,18 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-deep-blue/10 bg-mist-white/85 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-3">
+    <header className="border-b-2 border-deep-blue/90">
+      <nav className="flex items-center justify-between gap-2 px-4 py-3 sm:px-8">
         <Link href="/" className="shrink-0" onClick={() => setOpen(false)}>
-          <ChromeHeading as="span" className="text-lg tracking-widest">
-            CHIALING+0
-          </ChromeHeading>
+          <span className="text-base font-black tracking-widest text-deep-blue">CHIALING+0</span>
         </Link>
 
-        <ul className="hidden flex-wrap gap-1 text-sm md:flex">
+        <ul className="hidden flex-wrap gap-1 text-sm font-medium md:flex">
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="rounded-full px-3 py-1.5 text-deep-blue/60 transition hover:bg-ice-blue/40 hover:text-deep-blue"
+                className="rounded-full px-3 py-1.5 text-deep-blue/70 transition hover:bg-ice-blue/50 hover:text-deep-blue"
               >
                 {item.label}
               </Link>
@@ -42,7 +39,7 @@ export function Navbar() {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label="開啟選單"
-          className="flex h-8 w-8 flex-col items-center justify-center gap-1 rounded-md border border-deep-blue/15 md:hidden"
+          className="flex h-8 w-8 flex-col items-center justify-center gap-1 rounded-md border border-deep-blue/30 md:hidden"
         >
           <span className="h-px w-4 bg-deep-blue" />
           <span className="h-px w-4 bg-deep-blue" />
@@ -51,7 +48,7 @@ export function Navbar() {
       </nav>
 
       {open && (
-        <ul className="flex flex-col border-t border-deep-blue/10 bg-mist-white px-5 py-2 text-sm md:hidden">
+        <ul className="flex flex-col border-t border-deep-blue/20 bg-ice-blue/20 px-5 py-2 text-sm md:hidden">
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
               <Link

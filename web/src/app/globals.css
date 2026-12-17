@@ -16,3 +16,34 @@ body {
     text-wrap: balance;
   }
 }
+
+/*
+ * 郵票齒孔邊框（stamp perforation）——portfolio-final-design.png 設計稿的核心裝飾元素。
+ * 用 CSS mask 在卡片四邊「打洞」，讓底下的背景紋理透出來，而不是單純畫一條虛線。
+ * --notch 是洞的半徑、--pitch 是洞與洞的間距，兩者都用固定 px，確保在任何尺寸下
+ * 洞都維持正圓形（符合真實郵票齒孔「洞固定大小、數量隨邊長變化」的樣子）。
+ */
+.stamp-edge {
+  --notch: 8px;
+  --pitch: 20px;
+  -webkit-mask-image: linear-gradient(#000, #000),
+    radial-gradient(circle var(--notch) at var(--notch) var(--notch), transparent 99%, #000 100%),
+    radial-gradient(circle var(--notch) at var(--notch) var(--notch), transparent 99%, #000 100%),
+    radial-gradient(circle var(--notch) at var(--notch) var(--notch), transparent 99%, #000 100%),
+    radial-gradient(circle var(--notch) at var(--notch) var(--notch), transparent 99%, #000 100%);
+  mask-image: linear-gradient(#000, #000),
+    radial-gradient(circle var(--notch) at var(--notch) var(--notch), transparent 99%, #000 100%),
+    radial-gradient(circle var(--notch) at var(--notch) var(--notch), transparent 99%, #000 100%),
+    radial-gradient(circle var(--notch) at var(--notch) var(--notch), transparent 99%, #000 100%),
+    radial-gradient(circle var(--notch) at var(--notch) var(--notch), transparent 99%, #000 100%);
+  -webkit-mask-size: 100% 100%, var(--pitch) var(--pitch), var(--pitch) var(--pitch), var(--pitch) var(--pitch),
+    var(--pitch) var(--pitch);
+  mask-size: 100% 100%, var(--pitch) var(--pitch), var(--pitch) var(--pitch), var(--pitch) var(--pitch),
+    var(--pitch) var(--pitch);
+  -webkit-mask-position: 0 0, top left, bottom left, top left, top right;
+  mask-position: 0 0, top left, bottom left, top left, top right;
+  -webkit-mask-repeat: no-repeat, repeat-x, repeat-x, repeat-y, repeat-y;
+  mask-repeat: no-repeat, repeat-x, repeat-x, repeat-y, repeat-y;
+  -webkit-mask-composite: source-over, destination-out, destination-out, destination-out, destination-out;
+  mask-composite: add, exclude, exclude, exclude, exclude;
+}

@@ -1,12 +1,17 @@
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { StampFrame } from "@/components/ui/stamp-frame";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="flex-1">{children}</main>
-      <Footer />
+    <div className="px-3 py-5 sm:px-6 sm:py-10">
+      <StampFrame>
+        <div className="flex min-h-[80vh] flex-col">
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </div>
+      </StampFrame>
     </div>
   );
 }

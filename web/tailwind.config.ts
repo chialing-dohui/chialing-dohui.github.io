@@ -12,7 +12,7 @@ const config: Config = {
         // Minimal Y2K x Chrome Typography 色彩語言（PROJECT_PLAN.md 第14.3節）
         "mist-white": "#F6F7FA", // 淺灰白
         "ice-blue": "#DCEBFA", // 冰藍
-        "deep-blue": "#13264B", // 深藍
+        "deep-blue": "#182569", // 深藍／海軍藍（依 portfolio-final-design.png 設計稿校色）
         chrome: {
           light: "#F2F4F7",
           DEFAULT: "#AEB6C2",

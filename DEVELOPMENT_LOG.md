@@ -26,3 +26,17 @@
   - `application/ld+json` 結構化資料：Person／WebSite／ProfilePage（靜態，放在根 layout）＋ ItemList/VideoObject（依首頁排行榜動態產生）＋ 單一作品 VideoObject（作品詳情頁動態產生）
   - 新增 `robots.ts`、`sitemap.ts`（含靜態頁面＋資料庫已發佈作品/系列）
 - **已知限制**：Supabase 尚未連接，所以分類頁／詳情頁目前仍顯示「尚未連接資料庫」的降級畫面，還看不到真實資料卡片版面；排行榜的7/30/90天切換目前只是介面，實際資料要等 `work_metrics_history` 累積足夠歷史快照後才能運作
+
+## 2026-12-17 — Phase 3：Pixel-perfect 還原高擬真驗收稿（第二輪，取代第一輪視覺方向）
+
+> 您提供了 `design-reference/portfolio-final-design.png`（高擬真驗收稿）＋ `design-reference/assets/`（background-texture.webp／brand-wordmark.png／hero-collage.png／hero-dv-camera.png／star.svg）。這次不是風格參考，是要 pixel-perfect 還原，**取代** 上一輪「降低裝飾密度」的簡約方向，詳見 [PROJECT_PLAN.md 第14.4節](PROJECT_PLAN.md#14-前台視覺設計規範design-reference)。
+
+- **資料層重構**：新增 `web/src/lib/data/local-works.ts`（8支真實作品的本機備援資料，來自 migration-assets，不是驗收稿的示意數字）與 `web/src/lib/works-data.ts`（統一資料存取層：Supabase 有已發佈資料就用 Supabase，否則自動退回本機真實資料，前台不需要等後台設定完成）
+- **視覺素材**：直接採用設計稿提供的5個素材檔案（複製到 `web/public/design/`），brand-wordmark.png 當 Hero 大字標直接輸出，不用 CSS 字體重做；star.svg 直接引用；background-texture.webp 當 `<body>` 外層背景
+- **新元件**：`StampFrame`／`StampCard`（CSS mask 即時打洞的白色郵票齒孔畫布／卡片，見 `globals.css` 的 `.stamp-edge`）、`RetroRankingWindow`（多層外框＋標題列圖示＋像素游標的復古視窗）、`PixelCursor`、`Sparkle`
+- **色彩校正**：`deep-blue` token 改為 `#182569`（依驗收稿校色），取代原本較淺的深藍
+- **卡片比例調整**：作品卡片圖片比例從直式 9:16 改成橫式 4:3，對應驗收稿的排行榜／作品卡片比例
+- **新增 `/works` 全部作品頁**：作為「全站 Top 10 →」「更多作品 →」的實際功能頁面（驗收稿本身沒有獨立設計這頁，依既有卡片樣式延伸）
+- **桌機／手機截圖比對**：已在對話中提供，整體版面、間距、裝飾密度與驗收稿高度一致
+- **已知無法100%還原**：區塊英文大標題字體（驗收稿用特定粗體斜向字型，沒有提供字型檔，用系統粗黑體模擬）；精選案例／特殊企劃區塊（驗收稿沒有畫到這裡，沿用同一視覺語言延伸，不是照圖還原）
+- **Git**：移除舊的 `PixelStar`／`Section` 元件（已被 `Sparkle`／各頁面自己的標題取代），本輪異動已本機 commit，沒有推送

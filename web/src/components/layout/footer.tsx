@@ -3,9 +3,8 @@ import { SITE } from "@/lib/seo";
 
 export function Footer() {
   return (
-    <footer className="relative mt-20 overflow-hidden border-t border-deep-blue/10 bg-deep-blue/5">
-      <div className="absolute inset-0 bg-grid-faint bg-grid opacity-40" aria-hidden="true" />
-      <div className="relative mx-auto max-w-6xl space-y-4 px-5 py-14 text-center">
+    <footer className="border-t-2 border-deep-blue/90 bg-ice-blue/20">
+      <div className="mx-auto max-w-6xl space-y-4 px-5 py-14 text-center">
         <ChromeHeading as="h2" className="text-2xl sm:text-3xl">
           Let&apos;s Work Together.
         </ChromeHeading>
@@ -31,7 +30,7 @@ export function Footer() {
             @dohui_diary (Threads)
           </a>
         </div>
-        <p className="pt-6 font-mono text-[11px] text-deep-blue/30">
+        <p className="pt-6 font-mono text-[11px] text-deep-blue/40">
           © {new Date().getFullYear()} {SITE.personName} Chialing Chang
         </p>
       </div>

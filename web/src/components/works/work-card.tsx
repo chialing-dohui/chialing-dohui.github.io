@@ -1,18 +1,30 @@
 import Image from "next/image";
 import type { Work } from "@/types/database";
 
+const CATEGORY_LABEL: Record<string, string> = {
+  film_media: "節目／影視推廣",
+  brand_commercial: "品牌／商業合作",
+  personal_life: "個人／生活風格",
+  public_affairs: "政策／公共議題",
+};
+
 function formatViewCount(n: number): string {
   if (n >= 10_000) return `${(n / 10_000).toFixed(1)}萬`;
   return n.toLocaleString();
 }
 
-export function WorkCard({ work, rank }: { work: Work; rank?: number }) {
+export function WorkCard({
+  work,
+  rank,
+  categoryLabel,
+}: {
+  work: Work;
+  rank?: number;
+  categoryLabel?: string;
+}) {
   return (
-    <a
-      href={`/work/${work.id}`}
-      className="group block overflow-hidden rounded-xl border border-deep-blue/10 bg-white transition hover:-translate-y-0.5 hover:border-ice-blue hover:shadow-chrome"
-    >
-      <div className="relative aspect-[9/16] w-full overflow-hidden bg-gradient-to-br from-chrome-light to-ice-blue">
+    <a href={`/work/${work.id}`} className="group block">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border-2 border-deep-blue bg-gradient-to-br from-ice-blue to-white">
         {work.cover_image_url ? (
           <Image
             src={work.cover_image_url}
@@ -27,18 +39,23 @@ export function WorkCard({ work, rank }: { work: Work; rank?: number }) {
           </div>
         )}
         {rank !== undefined && (
-          <span className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-deep-blue/85 font-mono text-xs font-bold text-white shadow-chrome backdrop-blur">
-            {String(rank).padStart(2, "0")}
+          <span className="absolute left-1.5 top-1.5 rounded border-2 border-deep-blue bg-white px-1.5 py-0.5 font-mono text-xs font-black text-deep-blue shadow-[2px_2px_0_rgba(24,37,105,0.3)]">
+            #{rank}
           </span>
         )}
-        <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-0.5 font-mono text-[10px] font-semibold text-white backdrop-blur">
-          {formatViewCount(work.view_count)} views
+        <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full border border-deep-blue/40 bg-white/95 px-2 py-0.5 font-mono text-[10px] font-bold text-deep-blue">
+          <span aria-hidden="true">▶</span>
+          {formatViewCount(work.view_count)}
         </span>
       </div>
-      <div className="p-3">
-        <h3 className="line-clamp-2 text-sm font-semibold text-deep-blue">{work.title}</h3>
-        {work.client_name && <p className="mt-1 text-xs text-deep-blue/45">{work.client_name}</p>}
-      </div>
+      <h3 className="mt-2 line-clamp-2 text-sm font-bold text-deep-blue">{work.title}</h3>
+      {categoryLabel && (
+        <span className="mt-1 inline-block rounded-full bg-ice-blue px-2 py-0.5 text-[11px] font-medium text-deep-blue/80">
+          {categoryLabel}
+        </span>
+      )}
     </a>
   );
 }
+
+export { CATEGORY_LABEL };

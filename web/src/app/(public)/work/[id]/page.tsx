@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ChromeHeading } from "@/components/ui/chrome-heading";
-import { EmptyState } from "@/components/ui/empty-state";
 import { RetroWindow } from "@/components/ui/retro-window";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { getWorkById } from "@/lib/works-data";
 import { buildWorkVideoJsonLd } from "@/lib/seo";
-import type { Work, WorkOutcome } from "@/types/database";
+import type { WorkOutcome } from "@/types/database";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -19,16 +18,9 @@ const OUTCOME_LABELS: Record<string, string> = {
   highlight: "特殊亮點",
 };
 
-async function getWork(id: string) {
-  if (!isSupabaseConfigured()) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.from("works").select("*").eq("id", id).eq("status", "published").maybeSingle<Work>();
-  return data;
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const work = await getWork(id);
+  const work = await getWorkById(id);
   if (!work) return {};
   return {
     title: work.title,
@@ -41,41 +33,27 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function WorkDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  if (!isSupabaseConfigured()) {
-    return (
-      <div className="mx-auto max-w-3xl px-5 py-10">
-        <EmptyState>尚未連接 Supabase 資料庫，請先完成 supabase/README.md 的設定步驟。</EmptyState>
-      </div>
-    );
-  }
-
-  const supabase = await createClient();
-
-  const { data: work } = await supabase
-    .from("works")
-    .select("*")
-    .eq("id", id)
-    .eq("status", "published")
-    .maybeSingle<Work>();
-
+  const work = await getWorkById(id);
   if (!work) notFound();
 
-  const { data: outcomes } = await supabase.from("work_outcomes").select("*").eq("work_id", id).order("sort_order");
-
-  const outcomeList = (outcomes ?? []) as WorkOutcome[];
+  // 專案成果條列目前只有 Supabase 後台能編輯，本機備援資料沒有這份細節。
+  let outcomeList: WorkOutcome[] = [];
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("work_outcomes").select("*").eq("work_id", id).order("sort_order");
+    outcomeList = (data ?? []) as WorkOutcome[];
+  }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8 px-5 py-10">
+    <div className="mx-auto max-w-3xl space-y-8 px-5 py-10 sm:px-8">
       {work.cover_image_url && (
-        <div className="relative mx-auto aspect-[9/16] w-full max-w-xs overflow-hidden rounded-xl shadow-chrome">
+        <div className="relative mx-auto aspect-[9/16] w-full max-w-xs overflow-hidden rounded-lg border-2 border-deep-blue">
           <Image src={work.cover_image_url} alt={work.title} fill className="object-cover" />
         </div>
       )}
 
       <div className="space-y-2 text-center">
-        <ChromeHeading as="h1" className="text-3xl">
-          {work.title}
-        </ChromeHeading>
+        <h1 className="text-2xl font-black text-deep-blue sm:text-3xl">{work.title}</h1>
         <p className="font-mono text-sm text-deep-blue/60">
           {work.client_name} · {work.view_count.toLocaleString()} 次瀏覽
         </p>
@@ -84,7 +62,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
           href={work.video_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-block rounded-full bg-deep-blue px-5 py-2 text-sm font-semibold text-white shadow-chrome transition hover:opacity-90"
+          className="inline-block rounded-full border-2 border-deep-blue bg-deep-blue px-5 py-2 text-sm font-bold text-white transition hover:opacity-90"
         >
           前往觀看原片 →
         </a>
@@ -95,7 +73,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
           <div className="space-y-4">
             {outcomeList.map((o) => (
               <div key={o.id}>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-chrome-dark">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-deep-blue/60">
                   {OUTCOME_LABELS[o.category] ?? o.category}
                 </p>
                 <p className="text-sm text-deep-blue/80">{o.content}</p>
