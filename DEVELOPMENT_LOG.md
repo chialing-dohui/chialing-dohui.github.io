@@ -95,4 +95,4 @@
 - **素材檢查**：寫了一個 Node.js 腳本逐像素解析 `brand-wordmark.png`／`hero-collage.png`／`hero-dv-camera.png` 的 alpha 色版，確認三張圖都已經頂到畫布邊緣（透明留白0%），確認問題出在 CSS 不是素材本身，沒有裁切任何圖片
 - **實測驗證**（瀏覽器 `getBoundingClientRect()` 量測，不是用眼睛猜）：1440px下畫布寬度比例73.2%、字標48.0%、手機圖38.0%、Hero高度283px、REELS RANKING距頂510px；1920px下畫布寬度比例73.4%、字標48.0%、手機圖38.0%、REELS RANKING距頂611px——全部落在您要求的範圍內，兩種尺寸下排行榜都完整出現在第一屏
 - **驗證**：`npm run build`／`npm run lint` 皆通過；桌機1440px／1920px／手機390px首頁已在瀏覽器實際渲染確認，console 無錯誤
-- **Git**：本輪異動待本機 commit，沒有推送
+- **Git**：本輪異動已本機 commit（`9ffe113`），沒有推送
