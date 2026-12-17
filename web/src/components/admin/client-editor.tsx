@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Client } from "@/types/database";
@@ -9,15 +8,13 @@ function tempKey() {
   return `tmp-${Math.random().toString(36).slice(2)}`;
 }
 
-function storagePathFromUrl(url: string | null): string | null {
-  if (!url) return null;
-  const marker = "/storage/v1/object/public/media/";
-  const idx = url.indexOf(marker);
-  return idx === -1 ? null : url.slice(idx + marker.length);
-}
-
 type Row = Client & { _isNew?: boolean };
 
+/**
+ * 業主管理——純文字（名稱／排序／顯示設定），不提供Logo／頭像上傳介面。
+ * `logo_url` 欄位本身保留在資料庫裡（既有資料不動），只是這個編輯介面
+ * 不再讀寫它，避免之後想恢復圖片功能時還要重新設計資料結構。
+ */
 export function ClientEditor({
   initialClients,
   workCount,
@@ -27,7 +24,6 @@ export function ClientEditor({
 }) {
   const [rows, setRows] = useState<Row[]>(initialClients);
   const [saving, setSaving] = useState<string | null>(null);
-  const [uploading, setUploading] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
 
   function update(id: string, patch: Partial<Row>) {
@@ -59,36 +55,6 @@ export function ClientEditor({
         _isNew: true,
       },
     ]);
-  }
-
-  async function handleLogoUpload(row: Row, file: File) {
-    setUploading(row.id);
-    setMessage(null);
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const supabase: any = createClient();
-      const ext = file.name.split(".").pop() ?? "png";
-      const path = `clients/${Date.now()}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from("media").upload(path, file, { upsert: true });
-      if (uploadError) throw uploadError;
-      const { data: publicUrlData } = supabase.storage.from("media").getPublicUrl(path);
-      const oldPath = storagePathFromUrl(row.logo_url);
-      update(row.id, { logo_url: publicUrlData.publicUrl });
-      if (oldPath) await supabase.storage.from("media").remove([oldPath]);
-      setMessage({ type: "ok", text: "圖片已上傳，記得按「儲存」才會真正套用。" });
-    } catch (e) {
-      setMessage({ type: "error", text: e instanceof Error ? e.message : "上傳失敗" });
-    } finally {
-      setUploading(null);
-    }
-  }
-
-  async function handleLogoDelete(row: Row) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const supabase: any = createClient();
-    const path = storagePathFromUrl(row.logo_url);
-    if (path) await supabase.storage.from("media").remove([path]);
-    update(row.id, { logo_url: null });
   }
 
   async function saveRow(row: Row) {
@@ -150,9 +116,7 @@ export function ClientEditor({
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-deep-blue/50">
-        作品數量依已發布作品的「合作業主」欄位自動計算，無法手動修改；沒有上傳Logo時前台會用名稱首字當備援。
-      </p>
+      <p className="text-xs text-deep-blue/50">作品數量依已發布作品的「合作業主」欄位自動計算，無法手動修改。</p>
       {message && (
         <p className={`text-xs ${message.type === "ok" ? "text-green-700" : "text-red-600"}`}>{message.text}</p>
       )}
@@ -176,34 +140,6 @@ export function ClientEditor({
               >
                 ↓
               </button>
-            </div>
-
-            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-deep-blue/30 bg-white font-bold text-deep-blue">
-              {row.logo_url ? (
-                <Image src={row.logo_url} alt={row.name} fill className="object-contain p-1" />
-              ) : (
-                row.name.slice(0, 1) || "?"
-              )}
-            </div>
-            <div className="flex flex-col gap-1 text-xs">
-              <label className="cursor-pointer text-deep-blue underline">
-                {uploading === row.id ? "上傳中..." : "上傳／更換"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  disabled={uploading === row.id}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handleLogoUpload(row, file);
-                  }}
-                />
-              </label>
-              {row.logo_url && (
-                <button type="button" onClick={() => handleLogoDelete(row)} className="text-left text-red-600">
-                  刪除圖片
-                </button>
-              )}
             </div>
 
             <input

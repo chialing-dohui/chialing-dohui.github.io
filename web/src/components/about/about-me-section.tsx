@@ -54,7 +54,9 @@ export function AboutMeSection({
 
           <div className="space-y-2 text-sm leading-relaxed text-deep-blue/80">
             {profile.bio_paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
+              <p key={i}>
+                <InlineLinkText text={p} />
+              </p>
             ))}
             {profile.current_role_text && (
               <p>

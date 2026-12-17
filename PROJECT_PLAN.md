@@ -1,11 +1,12 @@
 # 個人短影音作品集網站（Portfolio CMS）開發計畫
 
-> 版本：v0.26（正式連上Supabase後，8支已發布作品一度因草稿狀態從前台消失，已修正發布狀態並恢復四大產業分類正確簡稱／修正文字截斷；本輪完成後依您指示直接推送並部署正式網站）
+> 版本：v0.27（BROWSE BY CONTENT標題圖片改用拼接方案徹底解決字距差異／業主卡片簡化為純文字／ABOUT ME新增第二個超連結；本輪完成後依您指示直接推送並部署正式網站，CRUD後台功能持續開發中）
 > 撰寫對象：沒有工程背景的網站擁有者（您）
 > 目標：先把「要做什麼」「怎麼做」想清楚，確認後才開始動工
 
 ## 版本紀錄
 
+- **v0.27**：您提供第三版 BROWSE BY CONTENT 設計檔後，實際量測發現「BROWSE BY」字距跟 INDUSTRY／CLIENT 仍有約5%落差；依您指示的備案方案，「BROWSE BY」改成直接沿用 `title-industry.png` 的原始像素（逐像素相同），只有「CONTENT」取自新設計檔案拼接上去，徹底解決字距差異。BROWSE BY CLIENT 業主卡片簡化為純文字（拿掉Logo／頭像／圓形縮寫／說明文字），桌機版改成最多6欄；後台業主管理同步拿掉圖片上傳介面，保留名稱/排序/顯示設定/作品數量。ABOUT ME 個人簡介新增第二個超連結（《加個零社群觀察》→ Instagram），與既有《大誌》連結同樣式；首頁、/about 頁、後台個人品牌管理的連結語法提示皆同步更新。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)第二十一輪。依您指示本輪完成後直接推送並部署；後台完整CRUD功能持續開發中。
 - **v0.26**：正式網站第一次真正連上 Supabase（GitHub Secrets＋`0009_api_grants.sql`含service_role＋8支作品匯入皆完成）後，因8支作品匯入時皆為草稿狀態、後台又尚未有發布功能，導致前台 REELS RANKING／BROWSE BY INDUSTRY／BROWSE BY CONTENT／BROWSE BY CLIENT／LATEST WORKS 全部消失。已直接透過受控本機 service_role 連線，把原本已公開的這8支（且僅這8支）作品狀態改為 `published`，不影響RLS與權限範圍。同時發現四大產業分類當初寫入資料庫的 `display_name_full` 比原定稿簡短版本長很多，導致卡片文字被截斷；已修正資料庫現有資料與 `0003_seed_categories.sql`／`full_init.sql`，並把 `CategoryCard` 文字從單行省略改成允許換行，徹底解決截斷問題。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)第二十輪。依您指示完成後直接推送並部署。
 - **v0.25**：更新社群分享縮圖（Open Graph Image）。您提供新設計圖 `design-reference/og-image-v2.png`（原始尺寸1734×907），裁切至標準1200×630（左右各裁掉3px，構圖幾乎無變化，無拉伸變形），存成新檔名 `web/public/og-v2.jpg`（確保LINE／Messenger／Facebook／Threads等平台重新抓取，不沿用舊版快取縮圖）；`og:image`／`og:image:width`／`og:image:height`／`twitter:image`改用完整HTTPS絕對網址指向新檔案；favicon、網站名稱、其他前台版面皆未變動。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)第十八輪。依您指示完成測試後直接推送並部署。
 - **v0.24**：您附上實際網站截圖指出的四項前台視覺問題：① BROWSE BY CONTENT 標題字體跟其他標題不一致的根本原因，是這張圖從一開始就不在原始設計素材裡（後來新增的「內容類型瀏覽」功能臨時產生的替代圖），逐一比對位元組確認其餘9張標題圖都跟原始設計素材完全一致；您提供原始設計檔後，裁掉多餘透明留白並依比例縮放，四周留白比例現在跟 BROWSE BY INDUSTRY／CLIENT 完全一致；②ABOUT ME 人物圖片改成跟著右側文字欄位高度縮放、不再撐高區塊，桌機垂直置中、手機固定160px寬；③產業／內容類型／業主三個 BROWSE 區塊之間的垂直留白縮減；④內容類型卡片樣式（尺寸、圖示比例、文字層級、箭頭）對齊產業分類卡片，業主卡片淺紫色底維持不變。詳見第24節與 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。依您指示完成後推送並部署。

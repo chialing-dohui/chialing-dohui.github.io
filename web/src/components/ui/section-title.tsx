@@ -15,11 +15,13 @@ import Image from "next/image";
 const TITLE_ASSETS = {
   ranking: { src: "/images/titles/title-ranking.png", width: 1814, height: 173, text: "REELS RANKING" },
   industry: { src: "/images/titles/title-industry.png", width: 2518, height: 173, text: "BROWSE BY INDUSTRY" },
-  // 2026-12-17：改用您提供的原始設計檔（design-reference/browse-by-content.png），
-  // 裁掉圖片外圍多餘的透明留白後，依文字筆畫高度等比例縮放，使四周留白比例
-  // 跟 industry／client 等其他標題完全一致（皆為173px原始高度、12px上下左右留白、
-  // 149px文字筆畫高），不再需要額外的縮放倍率補償。
-  content: { src: "/images/titles/title-content.png", width: 1847, height: 173, text: "BROWSE BY CONTENT" },
+  // 2026-12-17（v4）：第三版設計檔（title-content-v3.png）量測後，「BROWSE BY」
+  // 的實際筆畫寬度跟 industry／client 兩張既有圖仍有約5%差距（即使筆畫高度調到
+  // 一致），代表字母間距/字距本身不是同一套。依您指示的備案方案：「BROWSE BY」
+  // 直接從 title-industry.png 原始像素裁切沿用（逐像素相同，保證一致），
+  // 「CONTENT」才取自 v3 設計檔，依比例縮放拼接在後面，兩段之間的字距比照
+  // industry／client 原本「BROWSE BY」與下一個字之間的間距。
+  content: { src: "/images/titles/title-content.png", width: 2341, height: 173, text: "BROWSE BY CONTENT" },
   client: { src: "/images/titles/title-client.png", width: 2177, height: 173, text: "BROWSE BY CLIENT" },
   works: { src: "/images/titles/title-works.png", width: 1327, height: 173, text: "ALL WORKS" },
   latest: { src: "/images/titles/title-latest.png", width: 1698, height: 173, text: "LATEST WORKS" },

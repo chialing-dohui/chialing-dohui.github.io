@@ -218,8 +218,7 @@ export function HomeContent() {
         {/* 4｜BROWSE BY CLIENT——獨立大區塊，不與產業分類擠在同一排；只顯示後台設定「首頁顯示」的業主 */}
         <section id="browse-client" className="scroll-mt-24">
           <SectionTitle as="h2" titleKey="client" className="mb-1" />
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <p className="text-sm text-deep-blue/60">依合作業主瀏覽作品</p>
+          <div className="mb-5 flex items-center justify-end">
             {clients.length > homepageClients.length && (
               <Link href="/works" className="font-mono text-xs font-bold text-deep-blue hover:underline">
                 更多業主 →

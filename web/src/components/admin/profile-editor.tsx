@@ -291,6 +291,10 @@ export function ProfileEditor({
           >
             ＋新增一段
           </button>
+          <p className="text-xs text-deep-blue/40">
+            要放超連結的話，用「[連結文字](網址)」這種寫法，例如：
+            [《加個零社群觀察》](https://www.instagram.com/dohui_diary/)
+          </p>
         </section>
 
         {/* 目前職務 */}

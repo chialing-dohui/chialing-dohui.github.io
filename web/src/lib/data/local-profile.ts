@@ -9,7 +9,7 @@ export const LOCAL_PROFILE = {
   titlePrimary: "短影音編導｜創意企劃｜內容策略",
   subtitle: null as string | null,
   bioParagraphs: [
-    "加個零文化傳播有限公司創辦人，經營行銷自媒體《加個零社群觀察》，專注於社群內容策略、短影音創意及品牌溝通，偶爾開課、賣賣東西。",
+    "加個零文化傳播有限公司創辦人，經營行銷自媒體[《加個零社群觀察》](https://www.instagram.com/dohui_diary/)，專注於社群內容策略、短影音創意及品牌溝通，偶爾開課、賣賣東西。",
     "從新聞媒體、影視娛樂、品牌行銷到政治公共議題，擅長將社群洞察轉化為內容創意。",
   ],
   currentRoleText:
