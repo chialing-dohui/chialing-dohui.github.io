@@ -40,3 +40,17 @@
 - **桌機／手機截圖比對**：已在對話中提供，整體版面、間距、裝飾密度與驗收稿高度一致
 - **已知無法100%還原**：區塊英文大標題字體（驗收稿用特定粗體斜向字型，沒有提供字型檔，用系統粗黑體模擬）；精選案例／特殊企劃區塊（驗收稿沒有畫到這裡，沿用同一視覺語言延伸，不是照圖還原）
 - **Git**：移除舊的 `PixelStar`／`Section` 元件（已被 `Sparkle`／各頁面自己的標題取代），本輪異動已本機 commit，沒有推送
+
+## 2026-12-17 — Phase 3 V3：Reels直式卡片／業主索引／標題圖片化／業主資料修正（第三輪，取代卡片與標題規格）
+
+> 您提供了 `design-reference/portfolio-final-v3.png`（左側網站畫面＋右側文字指令，文字指令與真實資料優先於圖片），詳見 [PROJECT_PLAN.md 第14.5節](PROJECT_PLAN.md)。
+
+- **作品卡片改為 9:16 直式**：桌機5／較窄桌機4／平板3／手機2，排行榜、近期作品、作品總覽、產業分類頁、業主作品頁全部共用同一份卡片規格與網格（新增 `web/src/lib/ui-constants.ts`）
+- **卡片雙標籤**：每張作品卡片新增「產業分類」（淺藍 `#DCE7FA`／深藍字）＋「合作業主」（淺紫 `#EDE3F6`／紫字）兩個可點擊標籤，分別連到分類頁與業主頁（`WorkCard` 元件重寫）
+- **資料修正**：作品04合作品牌「大嘻哈時代 2」（多餘空格）修正為「大嘻哈時代2」，同步修正 CSV、`PORTFOLIO_MIGRATION.md`、`local-works.ts`；逐筆核對8支作品的作品名稱／合作品牌欄位，確認沒有混用，其餘業主欄位（含吳沛憶＋共同演出者的標註方式）維持原先已確認的版本
+- **新增 BROWSE BY CLIENT 業主索引**：獨立全寬區塊（不與產業分類同排），新增 `getClients()`／`getWorksByClient()`（`works-data.ts`）即時從 `works.client_name` 聚合真實作品數，不需要新增資料庫欄位；新增 `ClientCard` 元件（淺紫郵票齒孔卡片）與 `/works/client/[client]` 業主作品頁
+- **移除銀色金屬漸層標題**：刪除 `ChromeHeading` 元件，新增 `SectionTitle` 元件統一改為深藍粗體斜體；footer／about／contact 頁全部套用
+- **首頁區塊順序調整**：Hero → Reels Ranking → Browse by Industry → Browse by Client → All Works → Latest Works → Featured Projects → Special Projects → About Me → Let's Work Together；新增首頁內嵌 About Me 區塊
+- **已知限制／缺素材**：全站大標題規格要求使用透明背景圖片，但目前只有品牌字標圖檔，其餘9組標題圖片都還沒提供，已在 `SectionTitle` 元件做成「有圖用圖、沒圖先用同款深藍粗斜體字頂著」，詳細清單見對話中的驗收報告
+- **驗證**：`npm run build`／`npm run lint` 皆通過；桌機1440px／手機390px首頁截圖、9:16卡片、業主索引、大嘻哈時代2業主頁、合作聯絡區塊皆已在瀏覽器實際渲染確認
+- **Git**：刪除 `chrome-heading.tsx`，本輪異動已本機 commit，沒有推送

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { SectionTitle } from "@/components/ui/section-title";
 import { WorkCard } from "@/components/works/work-card";
-import { getCategories, getRankedWorks } from "@/lib/works-data";
+import { getAllWorks, getCategories } from "@/lib/works-data";
+import { WORK_GRID_CLASS } from "@/lib/ui-constants";
 import type { Category } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -13,20 +15,20 @@ export const metadata: Metadata = {
 
 /** 全站作品總覽（依瀏覽數排序）—— Reels 排行榜「全站 Top 10 →」與「更多作品 →」的目的地。 */
 export default async function AllWorksPage() {
-  const [{ works }, { categories }] = await Promise.all([getRankedWorks(50), getCategories()]);
-  const categoryLabel = new Map(categories.map((c: Category) => [c.id, c.display_name_full]));
+  const [{ works }, { categories }] = await Promise.all([getAllWorks(), getCategories()]);
+  const categoryById = new Map(categories.map((c: Category) => [c.id, c]));
 
   return (
     <div className="mx-auto max-w-6xl space-y-2 px-5 py-10 sm:px-8">
-      <h1 className="text-2xl font-black uppercase tracking-tight text-deep-blue sm:text-3xl">全部作品</h1>
+      <SectionTitle as="h1" text="ALL WORKS" className="text-2xl sm:text-3xl" />
       <p className="mb-6 text-xs text-deep-blue/50">依瀏覽數排序</p>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+      <div className={WORK_GRID_CLASS}>
         {works.map((work, i) => (
           <WorkCard
             key={work.id}
             work={work}
             rank={i + 1}
-            categoryLabel={work.category_id ? categoryLabel.get(work.category_id) : undefined}
+            category={work.category_id ? categoryById.get(work.category_id) : undefined}
           />
         ))}
       </div>

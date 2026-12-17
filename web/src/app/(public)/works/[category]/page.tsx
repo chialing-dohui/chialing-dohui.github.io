@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui/empty-state";
 import { WorkCard } from "@/components/works/work-card";
 import { getCategoryByKey, getWorksByCategory } from "@/lib/works-data";
+import { WORK_GRID_CLASS } from "@/lib/ui-constants";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -52,9 +53,9 @@ export default async function CategoryPage({
       {works.length === 0 ? (
         <EmptyState>這個分類目前還沒有已發佈的作品。</EmptyState>
       ) : (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+        <div className={WORK_GRID_CLASS}>
           {works.map((work) => (
-            <WorkCard key={work.id} work={work} categoryLabel={category.display_name_full} />
+            <WorkCard key={work.id} work={work} category={category} />
           ))}
         </div>
       )}

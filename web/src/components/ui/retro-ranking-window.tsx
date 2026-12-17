@@ -22,7 +22,7 @@ export function RetroRankingWindow({ title, children }: { title: string; childre
 
       <div className="relative rounded-xl border-2 border-deep-blue bg-white shadow-[0_16px_40px_-16px_rgba(10,20,60,0.5)]">
         <div className="flex items-center justify-between gap-3 border-b-2 border-deep-blue bg-ice-blue/40 px-4 py-2.5">
-          <h2 className="text-sm font-black uppercase tracking-wider text-deep-blue sm:text-base">{title}</h2>
+          <h2 className="text-sm font-black italic uppercase tracking-wider text-deep-blue sm:text-base">{title}</h2>
           <div className="flex items-center gap-1.5">
             {["_", "□", "✕"].map((icon) => (
               <span

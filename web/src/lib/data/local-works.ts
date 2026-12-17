@@ -89,7 +89,7 @@ export const LOCAL_WORKS: LocalWork[] = [
   {
     id: "work-04",
     title: "一口氣看完《麻克與林送夫》全片解說",
-    clientName: "大嘻哈時代 2",
+    clientName: "大嘻哈時代2",
     categoryKey: "film_media",
     projectType: "standard",
     seriesId: null,

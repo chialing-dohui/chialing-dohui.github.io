@@ -1,11 +1,12 @@
 # 個人短影音作品集網站（Portfolio CMS）開發計畫
 
-> 版本：v0.9（Phase 3 Pixel-perfect 視覺驗收稿還原完成，待您實際瀏覽確認；尚未進入 Phase 4）
+> 版本：v0.10（Phase 3 V3 修正稿：Reels直式卡片／業主標籤與索引／標題圖片化／資料修正，待您實際瀏覽確認；尚未進入 Phase 4）
 > 撰寫對象：沒有工程背景的網站擁有者（您）
 > 目標：先把「要做什麼」「怎麼做」想清楚，確認後才開始動工
 
 ## 版本紀錄
 
+- **v0.10**：依您提供的 `design-reference/portfolio-final-v3.png` 修正稿，完成以下調整（見第14.5節，取代14.4的卡片／標題規格部分）：①全站作品卡片改為 9:16 直式 Reels 規格；②卡片新增「產業分類」＋「合作業主」兩種可點擊標籤；③修正作品04合作品牌欄位格式錯誤（「大嘻哈時代 2」→「大嘻哈時代2」），同步修正 CSV 與 `PORTFOLIO_MIGRATION.md`；④新增「BROWSE BY CLIENT」業主索引區塊（即時從真實資料聚合，不需新增資料庫欄位）；⑤全站固定大標題移除銀色金屬漸層字體，統一改為深藍粗斜體（標題圖片素材目前缺少，已列出待補清單，暫以同款網頁字體頂著）；⑥首頁新增 About Me 區塊，調整區塊順序。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.9**：依您提供的 `design-reference/portfolio-final-design.png` 高擬真驗收稿與獨立素材，Pixel-perfect 還原前台視覺（見第14.4節，取代14.3方向），8支作品改用真實 migration-assets 資料顯示（不等 Supabase），詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.8**：完成 Phase 3 前台視覺初版（設計系統、首頁／分類頁／詳情頁／特殊企劃頁重作、SEO與結構化資料遷移、Git結構整理與本機commit），詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) 與對話中的完整 Phase 3 報告。**只在本機開發，沒有修改正式網站、沒有推送到任何 GitHub 倉庫、沒有部署、沒有購買任何服務。**
 - **v0.7**：完成 Phase 2（專案環境建置／Supabase Schema／RLS／後台登入／資料匯入機制／本機預覽），詳見第15節「Phase 2 執行紀錄」。**只在本機建置，沒有修改正式網站、沒有推送到任何 GitHub 倉庫、沒有部署、沒有購買任何服務。**
@@ -546,6 +547,20 @@ Phase 8（未來）　Instagram Graph API 串接
   - 區塊英文大標題（REELS RANKING／BROWSE BY INDUSTRY／LATEST WORKS）的字體——驗收稿用的是特定的粗體斜向英文字型，但沒有提供可重複使用的字型檔案（`brand-wordmark.png` 只是圖片，不是字型檔），所以用系統粗黑體＋寬字距模擬，曲線無法100%相同
   - 精選案例／特殊企劃區塊——驗收稿本身只畫到 LATEST WORKS 就結束，沒有畫這兩個區塊；為了保留先前已確認的功能，沿用同一套新視覺語言（深藍外框＋同款卡片）延伸呈現，不是照著圖還原（因為沒有圖可以照）
   - Hero 區塊在手機版（寬度 < 640px）隱藏了攝影機與拼貼視覺，只保留品牌字標與文字，避免小螢幕過度擁擠——驗收稿本身沒有畫手機版，這是獨立的手機版判斷
+
+### 14.5 ⭐ Phase 3 V3 修正稿（取代14.4的卡片規格／標題字體規定，其餘14.4內容維持不變）
+
+> 2026-12-17 更新：您提供 `design-reference/portfolio-final-v3.png`（左側為網站畫面，右側文字說明不屬於網站內容）。圖片與以下文字指令衝突時，一律以文字指令與真實資料為準，這點已套用在下方所有規則。
+
+- **驗收稿**：`design-reference/portfolio-final-v3.png`
+- **作品卡片改為 9:16 直式**：桌機(xl)一排5、較窄桌機(lg)一排4、平板(md)一排3、手機一排2，單張寬度由 `WORK_GRID_CLASS`（`web/src/lib/ui-constants.ts`）的網格＋`max-w-[1040px]`容器寬度共同控制，落在約160～200px區間；排行榜／近期作品／作品總覽／產業分類頁／業主作品頁全部共用同一份規格（`WorkCard` 元件＋這組網格 class）
+- **作品卡片雙標籤**：每張卡片的「產業分類」標籤（`bg-[#DCE7FA] text-[#202D73]`）與「合作業主」標籤（`bg-[#EDE3F6] text-[#62418A]`）皆可點擊，分別連到 `/works/[分類]` 與 `/works/client/[業主名稱]`
+- **資料修正**：作品04合作品牌欄位「大嘻哈時代 2」（多一個空格）已修正為「大嘻哈時代2」，同步修正 `migration-assets/works-import-template.csv`、`PORTFOLIO_MIGRATION.md`、`web/src/lib/data/local-works.ts`；逐筆檢查過8支作品的「作品名稱」／「合作品牌」欄位，確認沒有混用（詳見 PORTFOLIO_MIGRATION.md 本次更新紀錄）
+- **新增 BROWSE BY CLIENT 業主索引**：獨立區塊，不與產業分類擠在同一排；`getClients()`（`web/src/lib/works-data.ts`）即時從 `works.client_name` 聚合統計，不需要新增任何資料庫欄位或資料表，後台新增/修改作品後會自動反映；視覺用淺紫色郵票齒孔卡片（`ClientCard` 元件），與產業分類的淺藍／白卡片明顯區隔
+- **全站大標題移除銀色金屬漸層**：`ChromeHeading` 元件已整個刪除，改用新的 `SectionTitle` 元件（`web/src/components/ui/section-title.tsx`），深藍、粗體、斜體，無漸層、無立體陰影
+  - ⚠️ **缺少標題圖片素材**：您要求全站大標題改用「透明背景標題圖片」，但 `design-reference/assets/` 目前只提供了 `brand-wordmark.png`（CHIALING+0 品牌字標），沒有提供 REELS RANKING／BROWSE BY INDUSTRY／BROWSE BY CLIENT／LATEST WORKS／FEATURED PROJECTS／ALL WORKS／SPECIAL PROJECTS／ABOUT ME／LET'S WORK TOGETHER 這九組大標題的圖片檔。`SectionTitle` 元件已設計成「有圖用圖、沒圖先用同款深藍粗斜體字頂著」，之後您補上圖片檔案路徑即可直接切換，不需要改版面。
+- **首頁區塊順序**：Header → Hero → Reels Ranking → Browse by Industry → Browse by Client → All Works → Latest Works → Featured Projects → Special Projects → About Me → Let's Work Together（Footer）
+- **已知無法 100% 還原的部分**（延續14.4，本次沒有新增無法還原項目）：區塊大標題字體（見上方缺素材說明，和14.4的原因相同，不是新問題）；精選案例／特殊企劃區塊沿用新視覺語言延伸（驗收稿本身只畫到 BROWSE BY CLIENT 為止，沒有畫到這兩區塊）
 
 ---
 

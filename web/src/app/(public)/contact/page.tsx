@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChromeHeading } from "@/components/ui/chrome-heading";
+import { SectionTitle } from "@/components/ui/section-title";
 import { SITE } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -11,15 +11,10 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-5 py-16 text-center">
-      <ChromeHeading as="h1" className="text-4xl">
-        Let&apos;s Work Together.
-      </ChromeHeading>
+      <SectionTitle as="h1" text="LET'S WORK TOGETHER" className="text-4xl" />
       <p className="text-sm text-deep-blue/60">歡迎一切有趣及合理的合作</p>
       <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-        <a
-          className="underline-offset-4 hover:underline"
-          href={`mailto:${SITE.email}`}
-        >
+        <a className="underline-offset-4 hover:underline" href={`mailto:${SITE.email}`}>
           {SITE.email}
         </a>
         <a

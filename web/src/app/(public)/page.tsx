@@ -4,13 +4,19 @@ import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Sparkle } from "@/components/ui/sparkle";
 import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
+import { SectionTitle } from "@/components/ui/section-title";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { RetroWindow } from "@/components/ui/retro-window";
 import { CategoryCard } from "@/components/works/category-card";
+import { ClientCard } from "@/components/works/client-card";
 import { SeriesCard } from "@/components/works/series-card";
 import { WorkCard } from "@/components/works/work-card";
 import { buildWorkItemListJsonLd, SITE } from "@/lib/seo";
+import { WORK_GRID_CLASS } from "@/lib/ui-constants";
 import {
+  getAllWorks,
   getCategories,
+  getClients,
   getFeaturedWorks,
   getLatestWorks,
   getPublishedSeriesList,
@@ -23,19 +29,25 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [ranking, categoriesResult, latest, featured, seriesResult] = await Promise.all([
-    getRankedWorks(5),
-    getCategories(),
-    getLatestWorks(4),
-    getFeaturedWorks(4),
-    getPublishedSeriesList(4),
-  ]);
+  const [ranking, categoriesResult, clientsResult, allWorksResult, latest, featured, seriesResult] =
+    await Promise.all([
+      getRankedWorks(5),
+      getCategories(),
+      getClients(),
+      getAllWorks(),
+      getLatestWorks(4),
+      getFeaturedWorks(4),
+      getPublishedSeriesList(4),
+    ]);
 
   const categories = categoriesResult.categories;
-  const categoryLabel = new Map(categories.map((c: Category) => [c.id, c.display_name_full]));
+  const categoryById = new Map(categories.map((c: Category) => [c.id, c]));
+  const categoryOf = (categoryId: string | null) => (categoryId ? categoryById.get(categoryId) : undefined);
 
   return (
     <div className="space-y-14 px-4 py-8 sm:px-8 sm:py-10">
+      {/* Header 區塊由 (public)/layout.tsx 的 <Navbar /> 提供 */}
+
       {/* Hero */}
       <section className="relative grid gap-6 pt-2 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-2">
         <Image
@@ -92,7 +104,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 第一區塊：Reels 瀏覽數排行榜 */}
+      {/* 1｜Reels 瀏覽數排行榜 */}
       <section id="ranking" className="scroll-mt-24">
         <RetroRankingWindow title="REELS RANKING">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -105,14 +117,9 @@ export default async function HomePage() {
             <EmptyState>目前還沒有已發佈的作品。</EmptyState>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              <div className={WORK_GRID_CLASS}>
                 {ranking.works.map((work, i) => (
-                  <WorkCard
-                    key={work.id}
-                    work={work}
-                    rank={i + 1}
-                    categoryLabel={work.category_id ? categoryLabel.get(work.category_id) : undefined}
-                  />
+                  <WorkCard key={work.id} work={work} rank={i + 1} category={categoryOf(work.category_id)} />
                 ))}
               </div>
               <script
@@ -125,11 +132,13 @@ export default async function HomePage() {
         </RetroRankingWindow>
       </section>
 
-      {/* 第二區塊：四大產業分類 */}
-      <section>
-        <h2 className="mb-5 flex items-center gap-2 text-xl font-black uppercase tracking-tight text-deep-blue sm:text-2xl">
-          Browse by Industry <Sparkle size={16} />
-        </h2>
+      {/* 2｜四大產業分類 */}
+      <section id="browse-industry" className="scroll-mt-24">
+        <SectionTitle
+          as="h2"
+          text="BROWSE BY INDUSTRY"
+          className="mb-5 flex items-center gap-2 text-xl sm:text-2xl"
+        />
         {categories.length === 0 ? (
           <EmptyState>分類資料尚未就緒。</EmptyState>
         ) : (
@@ -141,12 +150,49 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* 第三區塊：近期作品 */}
-      <section>
+      {/* 3｜BROWSE BY CLIENT——獨立大區塊，不與產業分類擠在同一排 */}
+      <section id="browse-client" className="scroll-mt-24">
+        <SectionTitle
+          as="h2"
+          text="BROWSE BY CLIENT"
+          className="mb-1 flex items-center gap-2 text-xl sm:text-2xl"
+        />
+        <p className="mb-5 text-sm text-deep-blue/60">依合作業主瀏覽作品</p>
+        {clientsResult.clients.length === 0 ? (
+          <EmptyState>目前還沒有合作業主資料。</EmptyState>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {clientsResult.clients.map((client) => (
+              <ClientCard key={client.name} client={client} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 4｜作品總覽 */}
+      <section id="all-works" className="scroll-mt-24">
         <div className="mb-5 flex items-center gap-3">
-          <h2 className="whitespace-nowrap text-xl font-black uppercase tracking-tight text-deep-blue sm:text-2xl">
-            Latest Works
-          </h2>
+          <SectionTitle as="h2" text="ALL WORKS" className="whitespace-nowrap text-xl sm:text-2xl" />
+          <span className="hidden flex-1 border-t border-dashed border-deep-blue/30 sm:block" aria-hidden="true" />
+          <Link href="/works" className="whitespace-nowrap font-mono text-xs font-bold text-deep-blue hover:underline">
+            查看全部 →
+          </Link>
+        </div>
+        {allWorksResult.works.length === 0 ? (
+          <EmptyState>目前還沒有已發佈的作品。</EmptyState>
+        ) : (
+          <div className={WORK_GRID_CLASS}>
+            {allWorksResult.works.map((work) => (
+              <WorkCard key={work.id} work={work} category={categoryOf(work.category_id)} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 5｜近期作品 */}
+      <section id="latest-works" className="scroll-mt-24">
+        <div className="mb-5 flex items-center gap-3">
+          <SectionTitle as="h2" text="LATEST WORKS" className="whitespace-nowrap text-xl sm:text-2xl" />
           <span className="hidden flex-1 border-t border-dashed border-deep-blue/30 sm:block" aria-hidden="true" />
           <Sparkle size={14} className="hidden sm:block" />
           <Link
@@ -159,46 +205,34 @@ export default async function HomePage() {
         {latest.works.length === 0 ? (
           <EmptyState>目前還沒有已發佈的作品。</EmptyState>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className={WORK_GRID_CLASS}>
             {latest.works.map((work) => (
-              <WorkCard
-                key={work.id}
-                work={work}
-                categoryLabel={work.category_id ? categoryLabel.get(work.category_id) : undefined}
-              />
+              <WorkCard key={work.id} work={work} category={categoryOf(work.category_id)} />
             ))}
           </div>
         )}
       </section>
 
       {/*
-        第四、五區塊：精選案例／特殊企劃——portfolio-final-design.png 設計稿沒有畫到這兩個區塊
-        （稿件只到 Latest Works 為止），但這是先前已確認要保留的功能，所以沿用同一套新視覺語言
-        （深藍邊框、同款卡片）延伸呈現，而不是直接省略。
+        6、7｜精選案例／特殊企劃——portfolio-final-v3.png 設計稿沒有畫到這兩個區塊
+        （稿件只到 BROWSE BY CLIENT 為止），但這是先前已確認要保留的功能，
+        所以沿用同一套視覺語言延伸呈現，而不是直接省略。
       */}
-      <section>
-        <h2 className="mb-5 text-xl font-black uppercase tracking-tight text-deep-blue sm:text-2xl">
-          Featured Projects
-        </h2>
+      <section id="featured" className="scroll-mt-24">
+        <SectionTitle as="h2" text="FEATURED PROJECTS" className="mb-5 text-xl sm:text-2xl" />
         {featured.works.length === 0 ? (
           <EmptyState>目前還沒有標記為「精選案例」的作品。</EmptyState>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className={WORK_GRID_CLASS}>
             {featured.works.map((work) => (
-              <WorkCard
-                key={work.id}
-                work={work}
-                categoryLabel={work.category_id ? categoryLabel.get(work.category_id) : undefined}
-              />
+              <WorkCard key={work.id} work={work} category={categoryOf(work.category_id)} />
             ))}
           </div>
         )}
       </section>
 
-      <section>
-        <h2 className="mb-5 text-xl font-black uppercase tracking-tight text-deep-blue sm:text-2xl">
-          Special Projects
-        </h2>
+      <section id="special-projects" className="scroll-mt-24">
+        <SectionTitle as="h2" text="SPECIAL PROJECTS" className="mb-5 text-xl sm:text-2xl" />
         {seriesResult.series.length === 0 ? (
           <EmptyState>目前還沒有已發佈的特殊企劃系列。</EmptyState>
         ) : (
@@ -208,6 +242,14 @@ export default async function HomePage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* 8｜About Me——首頁區塊順序要求新增，內容與 /about 獨立頁共用同一份簡介 */}
+      <section id="about" className="scroll-mt-24">
+        <SectionTitle as="h2" text="ABOUT ME" className="mb-5 text-xl sm:text-2xl" />
+        <RetroWindow title="about_me.txt">
+          <p className="text-sm leading-relaxed text-deep-blue/80">{SITE.bio}</p>
+        </RetroWindow>
       </section>
     </div>
   );

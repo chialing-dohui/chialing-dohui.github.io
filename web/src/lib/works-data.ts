@@ -136,6 +136,52 @@ export async function getFeaturedWorks(limit = 6): Promise<{ works: Work[]; sour
   return { works: featured, source: "local" };
 }
 
+/** 全站所有已發佈作品（依瀏覽數排序），業主索引統計與「作品總覽」頁共用這份資料。 */
+export async function getAllWorks(): Promise<{ works: Work[]; source: "supabase" | "local" }> {
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("works")
+      .select("*")
+      .eq("status", "published")
+      .order("view_count", { ascending: false })
+      .limit(500);
+    if (data && data.length > 0) return { works: data as Work[], source: "supabase" };
+  }
+  const sorted = [...ALL_LOCAL_WORKS].sort((a, b) => b.view_count - a.view_count);
+  return { works: sorted, source: "local" };
+}
+
+export interface ClientSummary {
+  name: string;
+  workCount: number;
+}
+
+/**
+ * 業主索引——直接從作品的 client_name 欄位即時聚合計算真實合作次數，
+ * 不是示意圖裡的虛構數字；後台新增/修改作品的 client_name 後，這裡會自動更新。
+ * 不需要新增任何資料庫欄位或資料表。
+ */
+export async function getClients(): Promise<{ clients: ClientSummary[]; source: "supabase" | "local" }> {
+  const { works, source } = await getAllWorks();
+  const counts = new Map<string, number>();
+  for (const w of works) {
+    if (!w.client_name) continue;
+    counts.set(w.client_name, (counts.get(w.client_name) ?? 0) + 1);
+  }
+  const clients = Array.from(counts.entries())
+    .map(([name, workCount]) => ({ name, workCount }))
+    .sort((a, b) => b.workCount - a.workCount || a.name.localeCompare(b.name));
+  return { clients, source };
+}
+
+export async function getWorksByClient(
+  clientName: string
+): Promise<{ works: Work[]; source: "supabase" | "local" }> {
+  const { works, source } = await getAllWorks();
+  return { works: works.filter((w) => w.client_name === clientName), source };
+}
+
 export async function getCategories(): Promise<{ categories: Category[]; source: "supabase" | "local" }> {
   if (isSupabaseConfigured()) {
     const supabase = await createClient();

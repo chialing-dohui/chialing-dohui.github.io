@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { EmptyState } from "@/components/ui/empty-state";
 import { WorkCard } from "@/components/works/work-card";
+import { WORK_GRID_CLASS } from "@/lib/ui-constants";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { getLocalSeriesWorks, getSeriesById } from "@/lib/works-data";
@@ -70,7 +71,7 @@ export default async function SpecialProjectPage({ params }: { params: Promise<{
         {workList.length === 0 ? (
           <EmptyState>這個系列目前還沒有已發佈的影片。</EmptyState>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className={WORK_GRID_CLASS}>
             {workList.map((w) => (
               <WorkCard key={w.id} work={w} />
             ))}
