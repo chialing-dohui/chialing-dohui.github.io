@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -12,10 +13,17 @@ import { ContentTypeCard } from "@/components/works/content-type-card";
 import { WorkCard } from "@/components/works/work-card";
 import { AboutMeSection } from "@/components/about/about-me-section";
 import { buildWorkItemListJsonLd, SITE } from "@/lib/seo";
-import { CLIENT_GRID_CLASS, CONTENT_TYPE_GRID_CLASS, WORK_GRID_CLASS } from "@/lib/ui-constants";
+import {
+  CLIENT_GRID_CLASS,
+  CONTENT_TYPE_GRID_CLASS,
+  HOME_WORKS_GRID_CLASS,
+  homeWorksCardVisibilityClass,
+} from "@/lib/ui-constants";
 import { useLiveData } from "@/lib/live-data-context";
 import { selectLatestWorks, selectRankedWorks, selectRankingLastSyncedAt } from "@/lib/works-selectors";
 import type { Category, ContentType } from "@/types/database";
+
+type HomeWorksSortMode = "views" | "latest";
 
 /**
  * Hero 下方六項服務資訊，點擊導向對應的作品篩選結果（沿用既有的產業／內容類型
@@ -39,11 +47,14 @@ const HERO_SERVICES: { label: string; href: string }[] = [
 export function HomeContent() {
   const { bundle } = useLiveData();
   const { works, categories, contentTypes, clients, settings } = bundle;
+  const [sortMode, setSortMode] = useState<HomeWorksSortMode>("views");
 
-  const rankingLimit = settings?.ranking_display_count ?? 8;
-  const latestLimit = settings?.latest_display_count ?? 8;
-  const ranking = selectRankedWorks(works, rankingLimit);
-  const latest = selectLatestWorks(works, latestLimit);
+  // 首頁 WORKS 區塊桌機最多8欄×2排＝16支，後台「顯示支數」設定仍然有效，
+  // 但做為預覽區塊的上限不超過這個版面設計值；完整清單在 /works 頁。
+  const previewLimit = Math.min(settings?.ranking_display_count ?? 16, 16);
+  const rankedWorks = selectRankedWorks(works, previewLimit);
+  const latestWorks = selectLatestWorks(works, previewLimit);
+  const displayedWorks = sortMode === "views" ? rankedWorks : latestWorks;
 
   const categoryById = new Map(categories.map((c: Category) => [c.id, c]));
   const categoryOf = (categoryId: string | null) => (categoryId ? categoryById.get(categoryId) : undefined);
@@ -56,7 +67,7 @@ export function HomeContent() {
   // 不在首頁就先行隱藏空白分類。
   const visibleContentTypes = contentTypes;
 
-  const rankingLastSyncedAt = selectRankingLastSyncedAt(ranking);
+  const rankingLastSyncedAt = sortMode === "views" ? selectRankingLastSyncedAt(rankedWorks) : null;
 
   // BROWSE BY CLIENT 只顯示後台設定「首頁顯示」的業主；業主作品頁／篩選選單仍然用完整清單
   const homepageClients = clients.filter((c) => c.showOnHomepage);
@@ -144,27 +155,50 @@ export function HomeContent() {
         </div>
       </section>
 
-      {/* 1｜Reels 瀏覽數排行榜 */}
+      {/*
+        1｜WORKS——原 REELS RANKING 與 LATEST WORKS 合併成一個區塊，用左上角
+        排序切換取代兩個獨立區塊，避免同一支作品在首頁重複出現兩次。
+      */}
       <section id="ranking" className="scroll-mt-24">
-        <RetroRankingWindow titleKey="ranking">
-          <div className="mb-3 flex justify-end">
+        <RetroRankingWindow titleKey="worksHome">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex rounded-full border border-deep-blue/15 bg-white/70 p-1 text-xs">
+              {(
+                [
+                  { key: "views", label: "觀看數排序" },
+                  { key: "latest", label: "最新發布排序" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setSortMode(opt.key)}
+                  className={`rounded-full px-3 py-1.5 font-mono font-bold transition ${
+                    sortMode === opt.key ? "bg-deep-blue text-white shadow-chrome" : "text-deep-blue/50 hover:text-deep-blue"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
             <Link href="/works" className="font-mono text-xs font-bold text-deep-blue hover:underline">
-              全站 Top 10 →
+              瀏覽全部作品 →
             </Link>
           </div>
-          {ranking.length === 0 ? (
+          {displayedWorks.length === 0 ? (
             <EmptyState>目前還沒有已發佈的作品。</EmptyState>
           ) : (
             <>
-              <div className={WORK_GRID_CLASS}>
-                {ranking.map((work, i) => (
-                  <WorkCard
-                    key={work.id}
-                    work={work}
-                    rank={i + 1}
-                    category={categoryOf(work.category_id)}
-                    contentType={contentTypeOf(work.primary_content_type_id)}
-                  />
+              <div className={HOME_WORKS_GRID_CLASS}>
+                {displayedWorks.map((work, i) => (
+                  <div key={work.id} className={homeWorksCardVisibilityClass(i)}>
+                    <WorkCard
+                      work={work}
+                      rank={sortMode === "views" ? i + 1 : undefined}
+                      category={categoryOf(work.category_id)}
+                      contentType={contentTypeOf(work.primary_content_type_id)}
+                    />
+                  </div>
                 ))}
               </div>
               {rankingLastSyncedAt && (
@@ -172,10 +206,18 @@ export function HomeContent() {
                   數據最後更新：{rankingLastSyncedAt}
                 </p>
               )}
+              <div className="mt-6 flex justify-center">
+                <Link
+                  href="/works"
+                  className="rounded-full border-2 border-deep-blue bg-deep-blue px-6 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
+                >
+                  瀏覽全部作品 →
+                </Link>
+              </div>
               <script
                 type="application/ld+json"
                 // eslint-disable-next-line react/no-danger
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(buildWorkItemListJsonLd(ranking)) }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(buildWorkItemListJsonLd(displayedWorks)) }}
               />
             </>
           )}
@@ -236,34 +278,10 @@ export function HomeContent() {
         </section>
       </div>
 
-      {/* 5｜近期作品——完整的「全部作品」瀏覽／篩選在獨立的 /works 頁面 */}
-      <section id="latest-works" className="scroll-mt-24">
-        <div className="mb-5 flex items-center gap-3">
-          <SectionTitle as="h2" titleKey="latest" className="whitespace-nowrap" />
-          <span className="hidden flex-1 border-t border-dashed border-deep-blue/30 sm:block" aria-hidden="true" />
-          <Sparkle size={14} className="hidden sm:block" />
-          <Link
-            href="/works"
-            className="whitespace-nowrap font-mono text-xs font-bold text-deep-blue hover:underline"
-          >
-            更多作品 →
-          </Link>
-        </div>
-        {latest.length === 0 ? (
-          <EmptyState>目前還沒有已發佈的作品。</EmptyState>
-        ) : (
-          <div className={WORK_GRID_CLASS}>
-            {latest.map((work) => (
-              <WorkCard
-                key={work.id}
-                work={work}
-                category={categoryOf(work.category_id)}
-                contentType={contentTypeOf(work.primary_content_type_id)}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      {/*
+        首頁獨立的 LATEST WORKS 區塊已移除——改用上方 WORKS 區塊的「最新發布
+        排序」取代，避免同一支作品在首頁重複出現兩次（見 PROJECT_PLAN.md）。
+      */}
 
       {/*
         FEATURED PROJECTS／SPECIAL PROJECTS 暫時從首頁移除（只是前台展示暫停，

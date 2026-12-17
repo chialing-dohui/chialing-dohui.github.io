@@ -109,7 +109,7 @@ export function SettingsEditor({ initialSettings }: { initialSettings: SiteSetti
 
       <section className="space-y-3 rounded border border-deep-blue/10 p-4">
         <h2 className="text-sm font-bold text-deep-blue">首頁展示數量</h2>
-        <Field label="REELS RANKING 顯示支數">
+        <Field label="WORKS 顯示支數上限（桌機最多16支）">
           <input
             type="number"
             min={1}
@@ -119,7 +119,10 @@ export function SettingsEditor({ initialSettings }: { initialSettings: SiteSetti
             onChange={(e) => set("ranking_display_count", Number(e.target.value) || 1)}
           />
         </Field>
-        <Field label="LATEST WORKS 顯示支數">
+        <p className="font-mono text-[11px] text-deep-blue/40">
+          原「LATEST WORKS」獨立區塊已併入上方 WORKS 區塊的「最新發布排序」，以下欄位目前未使用。
+        </p>
+        <Field label="（已停用）LATEST WORKS 顯示支數">
           <input
             type="number"
             min={1}

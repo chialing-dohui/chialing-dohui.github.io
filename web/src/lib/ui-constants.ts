@@ -10,6 +10,20 @@
 export const WORK_GRID_CLASS =
   "grid grid-cols-3 gap-3 min-[480px]:grid-cols-4 sm:gap-4 md:grid-cols-5 lg:grid-cols-6 2xl:grid-cols-8";
 
+/**
+ * 首頁 WORKS 區塊專用網格：手機3欄×2排＝6支／平板4欄×2排＝8支／
+ * 桌機8欄×2排＝16支，各斷點支數由 HOME_WORKS_VISIBILITY_CLASS 搭配索引值控制，
+ * 跟其他頁面共用的 WORK_GRID_CLASS（3/4/5/6/8欄）是獨立的一套規格。
+ */
+export const HOME_WORKS_GRID_CLASS = "grid grid-cols-3 gap-3 sm:gap-4 sm:grid-cols-4 lg:grid-cols-8";
+
+/** 依卡片索引（0-based）決定在哪些斷點顯示：前6張一律顯示，7~8張平板起顯示，9~16張桌機起顯示。 */
+export function homeWorksCardVisibilityClass(index: number): string {
+  if (index < 6) return "";
+  if (index < 8) return "hidden sm:block";
+  return "hidden lg:block";
+}
+
 /** 業主索引卡片網格：手機2欄／桌機5～6欄（純文字卡片，不需要大圖示欄位）。 */
 export const CLIENT_GRID_CLASS = "grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
 

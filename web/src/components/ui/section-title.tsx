@@ -14,6 +14,10 @@ import Image from "next/image";
  */
 const TITLE_ASSETS = {
   ranking: { src: "/images/titles/title-ranking.png", width: 1814, height: 173, text: "REELS RANKING" },
+  // 2026-12-17：首頁 REELS RANKING 區塊更名為 WORKS（與 /works 頁的「ALL WORKS」
+  // 是不同素材），裁切流程比照其他標題——先依 alpha 通道量到純文字墨色範圍，
+  // 縮放到跟其他標題一致的149px大寫字高，再補回12px透明邊距，總高173px。
+  worksHome: { src: "/images/titles/title-works-home.png", width: 853, height: 173, text: "WORKS" },
   industry: { src: "/images/titles/title-industry.png", width: 2518, height: 173, text: "BROWSE BY INDUSTRY" },
   // 2026-12-17（v4）：第三版設計檔（title-content-v3.png）量測後，「BROWSE BY」
   // 的實際筆畫寬度跟 industry／client 兩張既有圖仍有約5%差距（即使筆畫高度調到
