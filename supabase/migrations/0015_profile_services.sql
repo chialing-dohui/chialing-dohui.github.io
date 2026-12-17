@@ -37,17 +37,22 @@ create trigger trg_profile_services_updated_at
 
 alter table profile_services enable row level security;
 
+-- is_authorized_admin() 由 0014_courses.sql 建立（檢查登入帳號 Email 是否為您本人
+-- 的後台帳號，不是只判斷「有沒有登入」），這裡直接沿用同一個函式。
+-- `create policy` 不支援 `if not exists`，所以先 drop 再 create 確保可安全重複執行。
+drop policy if exists "profile_services_public_read" on profile_services;
 create policy "profile_services_public_read" on profile_services
   for select using (
-    auth.role() = 'authenticated'
+    is_authorized_admin()
     or (
       is_visible = true
       and exists (select 1 from site_profile p where p.id = profile_services.profile_id and p.status = 'published')
     )
   );
 
+drop policy if exists "profile_services_admin_write" on profile_services;
 create policy "profile_services_admin_write" on profile_services
-  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
 
 grant select on profile_services to anon;
 grant select, insert, update, delete on profile_services to authenticated;

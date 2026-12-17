@@ -74,32 +74,59 @@ create trigger trg_course_sessions_updated_at
   for each row execute function set_updated_at();
 
 -- ----------------------------------------------------------------------------
+-- 授權管理者判斷：不是只看「有沒有登入」（auth.role() = 'authenticated'），而是
+-- 登入帳號的 Email 必須是您本人後台登入用的帳號，才算「授權管理者」。這個網站
+-- 後台沒有公開註冊功能（帳號只能由您自己在 Supabase 後台手動建立，見
+-- supabase/README.md 步驟四），理論上不會有第二個「已登入但不是您」的帳號；
+-- 這裡額外加上 Email 白名單檢查，是多一層保險，不是因為現有機制有漏洞。
+-- `create or replace function` 本身就是安全可重複執行的寫法。
+-- ----------------------------------------------------------------------------
+create or replace function is_authorized_admin()
+returns boolean
+language sql
+stable
+as $$
+  select auth.role() = 'authenticated'
+    and (auth.jwt() ->> 'email') = 'chialing@pluszeroplanet.tw';
+$$;
+
+grant execute on function is_authorized_admin() to anon, authenticated;
+
+-- ----------------------------------------------------------------------------
 -- RLS：訪客只看得到「已發布」課程，以及掛在已發布課程底下「公開」的場次；
--- 登入的管理者（草稿/隱藏/非公開場次也看得到）可以新增/編輯/刪除/排序/切換狀態。
+-- 授權管理者（草稿/隱藏/非公開場次也看得到）可以新增/編輯/刪除/排序/切換狀態。
 -- 「已過期場次」不在這裡用資料庫時間判斷隱藏——前台用瀏覽器當下的台灣時間
 -- 判斷並篩選，資料庫本身不內建時區轉換，避免 UTC／台灣時間早晚8小時的
 -- 誤差造成場次提早或延後一天消失。
+--
+-- `create policy` 本身不支援 `if not exists`，所以每個政策先 `drop policy
+-- if exists` 再重新建立，確保這份 migration 可以安全重複執行、不會因為部分
+-- 已經執行過而報錯。
 -- ----------------------------------------------------------------------------
 alter table courses enable row level security;
 alter table course_sessions enable row level security;
 
+drop policy if exists "courses_public_read" on courses;
 create policy "courses_public_read" on courses
-  for select using (auth.role() = 'authenticated' or status = 'published');
+  for select using (is_authorized_admin() or status = 'published');
 
+drop policy if exists "courses_admin_write" on courses;
 create policy "courses_admin_write" on courses
-  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
 
+drop policy if exists "course_sessions_public_read" on course_sessions;
 create policy "course_sessions_public_read" on course_sessions
   for select using (
-    auth.role() = 'authenticated'
+    is_authorized_admin()
     or (
       is_public = true
       and exists (select 1 from courses c where c.id = course_sessions.course_id and c.status = 'published')
     )
   );
 
+drop policy if exists "course_sessions_admin_write" on course_sessions;
 create policy "course_sessions_admin_write" on course_sessions
-  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
 
 -- ----------------------------------------------------------------------------
 -- GRANT（見 0009_api_grants.sql 的說明——RLS 之外，PostgREST 還需要這一層）

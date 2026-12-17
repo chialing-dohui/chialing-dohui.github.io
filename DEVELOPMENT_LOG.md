@@ -323,3 +323,14 @@
 - **驗證**：`tsc --noEmit`／`npm run lint`／`STATIC_EXPORT=true npm run build`（用正式Supabase憑證、migration尚未套用的狀態下建置）皆通過；檢查建置輸出的`out/index.html`，確認六個服務標籤文字正確出現（修正前會是空白）；本機靜態匯出＋瀏覽器實測，確認導覽列、職稱文字、服務標籤、WORKS排行等其餘區塊皆正常，COURSES & WORKSHOPS區塊在資料表仍不存在時正確地「安全不顯示」（不是破版或報錯），符合migration執行前的預期行為。
 - **尚待您確認／處理**：(1) 執行兩份migration（SQL已直接附上）；(2) 執行後跑一次 `node scripts/check-schema.mjs` 確認全部✅；(3) 用正式網址實際確認COURSES & WORKSHOPS卡片、企業合作洽詢按鈕、導覽列錨點、六個服務標籤皆正常顯示。
 - **Git**：完成驗證後直接推送並部署正式網站。
+
+## 2026-12-18 — 執行migration前的6點安全性修正（第二十七輪）
+
+> 您要求在執行0014/0015之前先確認並修正6點：課程網址不得含Markdown語法、服務項目連結須確認實際可開啟不404、RLS須收緊為只有授權管理者（不只是判斷authenticated）、SQL須支援安全重複執行（含CREATE POLICY）、確認三個場次日期星期正確、確認不影響既有作品/觀看數/個人品牌/獲獎資料。
+
+- **逐項檢查結果**：(1)(2)(5)(6) 檢查後確認原本的SQL與資料本來就符合要求，不需要修改——課程網址/服務連結本來就是存純網址（不是Markdown），實際用`curl`對正式網站六個連結逐一測試皆回傳200（不是404）；三個場次日期用系統時間函式反查，`2027/02/13`確認是星期六、`2027/02/21`與`2027/02/28`確認是星期日，與您提供的星期完全一致；兩份migration從頭到尾都是新增表／新增欄位／用`where not exists`防重複的種子資料，完全沒有任何語句觸碰`works`／`work_metrics_history`／`site_profile`既有欄位（只新增`title_primary`的文字更新，是上一輪就已經要求的）／`profile_awards`，不影響既有資料。
+- **(3) 真的需要修正的問題——RLS收緊**：原本`courses`/`course_sessions`/`profile_services`的管理寫入政策跟全站其他13張既有表一樣，只判斷`auth.role() = 'authenticated'`（有沒有登入），沒有進一步確認「是不是您本人」。新增`is_authorized_admin()`函式，明確檢查登入帳號的Email必須是您用來登入`/admin`後台的帳號（`chialing@pluszeroplanet.tw`，已向您確認），這兩張新表的讀取政策（判斷草稿/隱藏是否可見）與寫入政策全部改用這個函式。這個收緊目前只套用在這一輪新增的表，沒有回頭修改既有13張表共用的`auth.role() = 'authenticated'`寫法（那是從第一輪就已經上線使用、全站一致的既有慣例，不在這次「執行0014/0015前」的範圍內；如果您也想收緊既有表，請另外告訴我，我會用同一個函式比照辦理）。
+- **(4) 真的需要修正的問題——CREATE POLICY重複執行會報錯**：Postgres的`create policy`不支援`if not exists`，原本的寫法如果不小心重複執行（例如SQL Editor不小心按兩次）會直接報「policy already exists」錯誤。修正為每個`create policy`前面都先加一行`drop policy if exists`，確保整份SQL可以安全重複貼上執行。
+- **已同步更新**：[0014_courses.sql](supabase/migrations/0014_courses.sql)、[0015_profile_services.sql](supabase/migrations/0015_profile_services.sql)、`supabase/full_init.sql`對應區塊（三處內容保持一致）。
+- **驗證**：以上修正只動到RLS政策的判斷條件與補上`drop policy if exists`，沒有改動任何表結構、欄位、種子資料，不影響已經確認過的功能行為；`tsc --noEmit`/`lint`/`build`不受影響（SQL變更不影響前端程式碼）。
+- **尚待您確認／處理**：請依序執行下方（對話中直接提供的）兩份SQL：先0014_courses.sql，再0015_profile_services.sql；執行後跑一次 `node scripts/check-schema.mjs` 確認全部✅，並用正式網址確認COURSES & WORKSHOPS卡片、企業合作洽詢按鈕、導覽列錨點、六個服務標籤皆正常顯示。
