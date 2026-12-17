@@ -3,12 +3,15 @@ import Image from "next/image";
 import { RetroWindow } from "@/components/ui/retro-window";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
-import { getWorkById } from "@/lib/works-data";
+import { getAllWorks, getWorkById } from "@/lib/works-data";
 import { buildWorkVideoJsonLd } from "@/lib/seo";
 import type { WorkOutcome } from "@/types/database";
 import { notFound } from "next/navigation";
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  const { works } = await getAllWorks();
+  return works.map((w) => ({ id: w.id }));
+}
 
 const OUTCOME_LABELS: Record<string, string> = {
   project_goal: "專案目標",

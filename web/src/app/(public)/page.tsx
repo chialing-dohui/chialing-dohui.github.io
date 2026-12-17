@@ -15,8 +15,6 @@ import { CLIENT_GRID_CLASS, WORK_GRID_CLASS } from "@/lib/ui-constants";
 import { getCategories, getClients, getLatestWorks, getRankedWorks } from "@/lib/works-data";
 import type { Category } from "@/types/database";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {

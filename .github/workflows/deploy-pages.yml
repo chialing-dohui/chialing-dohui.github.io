@@ -1,0 +1,67 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+
+      # 後台 (admin) 路由群組與 middleware 需要一個真正的 Node.js 伺服器
+      # （登入保護、Supabase session）；GitHub Pages 只能放純靜態檔案，
+      # 無法執行伺服器端程式碼。這裡只是從「這次用來產生靜態檔案的暫存
+      # 工作目錄」移除它們，純粹是這個 CI 工作階段暫時性的操作——不會
+      # 影響、也不會提交回儲存庫，後台原始碼在 repo 裡完整保留，之後
+      # Phase 4 開發後台時可以繼續使用。
+      - name: Exclude admin backend from static export (CI-only, not committed)
+        working-directory: web
+        run: |
+          rm -rf "src/app/(admin)"
+          rm -f src/middleware.ts
+
+      - name: Build static export
+        working-directory: web
+        env:
+          STATIC_EXPORT: "true"
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

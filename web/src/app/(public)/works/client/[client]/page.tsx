@@ -3,11 +3,14 @@ import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
 import { WorkCard } from "@/components/works/work-card";
-import { getCategories, getWorksByClient } from "@/lib/works-data";
+import { getCategories, getClients, getWorksByClient } from "@/lib/works-data";
 import { WORK_GRID_CLASS } from "@/lib/ui-constants";
 import type { Category } from "@/types/database";
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  const { clients } = await getClients();
+  return clients.map((c) => ({ client: c.name }));
+}
 
 export async function generateMetadata({
   params,

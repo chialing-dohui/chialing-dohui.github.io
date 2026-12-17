@@ -3,8 +3,6 @@ import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
 import { WorksBrowser } from "@/components/works/works-browser";
 import { getAllWorks, getCategories, getClients } from "@/lib/works-data";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "全部作品",
   description: "張嘉玲全站作品，可依分類、業主搜尋與排序。",

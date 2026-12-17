@@ -5,11 +5,14 @@ import { WorkCard } from "@/components/works/work-card";
 import { WORK_GRID_CLASS } from "@/lib/ui-constants";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
-import { getLocalSeriesWorks, getSeriesById } from "@/lib/works-data";
+import { getLocalSeriesWorks, getPublishedSeriesList, getSeriesById } from "@/lib/works-data";
 import type { SeriesImage, Work } from "@/types/database";
 import { notFound } from "next/navigation";
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  const { series } = await getPublishedSeriesList();
+  return series.map((s) => ({ slug: s.id }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

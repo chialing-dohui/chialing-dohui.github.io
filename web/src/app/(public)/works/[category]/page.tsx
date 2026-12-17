@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
 import { WorkCard } from "@/components/works/work-card";
-import { getCategoryByKey, getWorksByCategory } from "@/lib/works-data";
+import { getCategories, getCategoryByKey, getWorksByCategory } from "@/lib/works-data";
 import { WORK_GRID_CLASS } from "@/lib/ui-constants";
 import { notFound } from "next/navigation";
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  const { categories } = await getCategories();
+  return categories.map((c) => ({ category: c.key }));
+}
 
 const CATEGORY_ICON: Record<string, string> = {
   film_media: "🎬",
