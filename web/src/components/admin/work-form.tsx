@@ -653,6 +653,12 @@ export function WorkForm({
           <input
             value={form.youtube_url ?? ""}
             onChange={(e) => update("youtube_url", e.target.value || null)}
+            onBlur={() => {
+              // 填好網址、游標移開時，如果已經設定YouTube API金鑰就自動取得一次
+              // 觀看數，不需要每次都手動按「立即更新」；沒設定金鑰時安靜略過，
+              // 不彈錯誤訊息打斷您填表單的節奏（手動按鈕仍然可以明確觸發並看到原因）。
+              if (form.youtube_url && isYoutubeApiConfigured()) void handleSyncViews("youtube");
+            }}
             placeholder="https://www.youtube.com/watch?v=..."
             className="w-full rounded border border-deep-blue/20 px-3 py-1.5 text-sm"
           />
