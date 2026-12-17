@@ -1,11 +1,12 @@
 # 個人短影音作品集網站（Portfolio CMS）開發計畫
 
-> 版本：v0.7（Phase 2 完成，待您確認；尚未進入 Phase 3）
+> 版本：v0.8（Phase 3 前台視覺初版完成，待您實際瀏覽確認；尚未進入 Phase 4）
 > 撰寫對象：沒有工程背景的網站擁有者（您）
 > 目標：先把「要做什麼」「怎麼做」想清楚，確認後才開始動工
 
 ## 版本紀錄
 
+- **v0.8**：完成 Phase 3 前台視覺初版（設計系統、首頁／分類頁／詳情頁／特殊企劃頁重作、SEO與結構化資料遷移、Git結構整理與本機commit），詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) 與對話中的完整 Phase 3 報告。**只在本機開發，沒有修改正式網站、沒有推送到任何 GitHub 倉庫、沒有部署、沒有購買任何服務。**
 - **v0.7**：完成 Phase 2（專案環境建置／Supabase Schema／RLS／後台登入／資料匯入機制／本機預覽），詳見第15節「Phase 2 執行紀錄」。**只在本機建置，沒有修改正式網站、沒有推送到任何 GitHub 倉庫、沒有部署、沒有購買任何服務。**
 - **v0.6**：記錄 Phase 2 最新視覺設計決策（Minimal Y2K × Chrome Typography，見第14節），並開始執行 Phase 2（專案環境建置、Supabase 資料庫 Schema、後台登入與 RLS 規劃、作品資料匯入機制）。
 - **v0.5**：記錄前台視覺設計參考圖（`design-reference/y2k-portfolio-reference.png`），詳見第14節。

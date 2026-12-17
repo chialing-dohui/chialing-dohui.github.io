@@ -1,12 +1,21 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { ChromeHeading } from "@/components/ui/chrome-heading";
 import { EmptyState } from "@/components/ui/empty-state";
+import { RetroWindow } from "@/components/ui/retro-window";
+import { Section } from "@/components/ui/section";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { CategoryCard } from "@/components/works/category-card";
+import { SeriesCard } from "@/components/works/series-card";
 import { WorkCard } from "@/components/works/work-card";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { SITE, buildWorkItemListJsonLd } from "@/lib/seo";
 import type { Category, ProjectSeries, Work } from "@/types/database";
-import Link from "next/link";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 async function getHomeData() {
   if (!isSupabaseConfigured()) {
@@ -51,73 +60,100 @@ export default async function HomePage() {
   const data = await getHomeData();
 
   return (
-    <div className="mx-auto max-w-6xl space-y-16 px-5 py-10">
+    <div className="mx-auto max-w-6xl space-y-20 px-5 py-10">
       {/* Hero */}
-      <section className="space-y-2 pt-6">
-        <ChromeHeading as="h1" className="text-4xl sm:text-5xl">
-          CHIALING Portfolio
-        </ChromeHeading>
-        <p className="text-sm text-deep-blue/60">
-          Creative Strategist / Storyteller — 內容策略 × 短影音創作 × 社群行銷
-        </p>
-        <p className="text-xs text-chrome-dark">
-          （目前為 Phase 2 功能性佔位版型，正式視覺設計將於 Phase 3 依
-          design-reference/y2k-portfolio-reference.png 的方向重新製作）
-        </p>
+      <section className="grid gap-8 pt-8 sm:grid-cols-[1.1fr_0.9fr] sm:items-center">
+        <div className="space-y-4">
+          <ChromeHeading as="h1" className="text-5xl leading-none sm:text-6xl">
+            CHIALING+0
+          </ChromeHeading>
+          <p className="font-mono text-sm uppercase tracking-[0.15em] text-chrome-dark">
+            {SITE.jobTitle}
+          </p>
+          <p className="max-w-md text-sm leading-relaxed text-deep-blue/60">{SITE.bio}</p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link
+              href="#ranking"
+              className="rounded-full bg-deep-blue px-5 py-2 text-sm font-semibold text-white shadow-chrome transition hover:opacity-90"
+            >
+              看熱門作品 ↓
+            </Link>
+            <Link
+              href="/contact"
+              className="rounded-full border border-deep-blue/20 px-5 py-2 text-sm font-semibold text-deep-blue transition hover:bg-ice-blue/40"
+            >
+              合作洽詢
+            </Link>
+          </div>
+        </div>
+        <RetroWindow title="dohui_diary.exe">
+          <p className="font-mono text-xs leading-relaxed text-deep-blue/60">
+            <span className="text-chrome-dark">$</span> whoami
+            <br />
+            {SITE.personName}（@dohui_diary）
+            <br />
+            <span className="text-chrome-dark">$</span> skills --list
+            <br />
+            短影音編導 · 社群企劃 · 觀眾洞察 · 創意策略
+            <br />
+            <span className="text-chrome-dark">$</span> status
+            <br />
+            <span className="text-ice-blue bg-deep-blue px-1">open to work</span>
+          </p>
+        </RetroWindow>
       </section>
 
-      {/* 第一區塊：Reels 瀏覽數排行榜（PROJECT_PLAN.md 第3節，首頁第一個主要內容區塊） */}
-      <section>
-        <ChromeHeading className="text-2xl">🏆 Reels 瀏覽數排行榜</ChromeHeading>
-        <p className="mb-4 mt-1 text-xs text-deep-blue/50">
-          全站 Top 10（依目前累積總瀏覽數排序）
-        </p>
+      {/* 第一區塊：Reels 瀏覽數排行榜 */}
+      <Section
+        id="ranking"
+        eyebrow="Most Viewed"
+        title="🏆 Reels 瀏覽數排行榜"
+        description="全站 Top 10"
+      >
+        <div className="mb-5">
+          <SegmentedTabs />
+        </div>
         {!data.configured ? (
           <EmptyState>
-            尚未連接 Supabase 資料庫——請依照 <code>supabase/README.md</code>{" "}
-            的步驟建立專案並設定 <code>web/.env.local</code>
-            後，這裡會自動顯示真實的排行榜資料。
+            尚未連接 Supabase 資料庫——請依照 <code>supabase/README.md</code> 的步驟建立專案並設定{" "}
+            <code>web/.env.local</code> 後，這裡會自動顯示真實的排行榜資料。
           </EmptyState>
         ) : data.ranking.length === 0 ? (
           <EmptyState>
             資料庫已連接，但目前還沒有任何「已發佈」的作品——請透過後台新增作品，或執行{" "}
-            <code>scripts/import-works.ts</code> 匯入現有8支作品的真實資料。
+            <code>scripts/import-works.mjs</code> 匯入現有8支作品的真實資料。
           </EmptyState>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {data.ranking.map((work, i) => (
-              <WorkCard key={work.id} work={work} rank={i + 1} />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {data.ranking.map((work, i) => (
+                <WorkCard key={work.id} work={work} rank={i + 1} />
+              ))}
+            </div>
+            <script
+              type="application/ld+json"
+              // eslint-disable-next-line react/no-danger
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(buildWorkItemListJsonLd(data.ranking)) }}
+            />
+          </>
         )}
-      </section>
+      </Section>
 
       {/* 第二區塊：四大產業分類 */}
-      <section>
-        <ChromeHeading className="text-2xl">Work by Industry</ChromeHeading>
-        <p className="mb-4 mt-1 text-xs text-deep-blue/50">依產業分類瀏覽作品</p>
+      <Section eyebrow="Browse" title="Work by Industry" description="依產業分類瀏覽作品">
         {!data.configured || data.categories.length === 0 ? (
           <EmptyState>分類資料尚未就緒（需先套用 0003_seed_categories.sql）。</EmptyState>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {data.categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/works/${cat.key}`}
-                className="rounded-xl border border-deep-blue/10 bg-white p-5 text-center transition hover:border-ice-blue hover:shadow-md"
-              >
-                <p className="font-semibold text-deep-blue">{cat.display_name_short}</p>
-                <p className="mt-1 text-xs text-deep-blue/40">{cat.display_name_full}</p>
-              </Link>
+              <CategoryCard key={cat.id} category={cat} />
             ))}
           </div>
         )}
-      </section>
+      </Section>
 
       {/* 第三區塊：精選案例 */}
-      <section>
-        <ChromeHeading className="text-2xl">Featured Projects</ChromeHeading>
-        <p className="mb-4 mt-1 text-xs text-deep-blue/50">精選案例</p>
+      <Section eyebrow="Highlights" title="Featured Projects" description="精選案例" star>
         {!data.configured ? (
           <EmptyState>尚未連接資料庫。</EmptyState>
         ) : data.featured.length === 0 ? (
@@ -129,38 +165,25 @@ export default async function HomePage() {
             ))}
           </div>
         )}
-      </section>
+      </Section>
 
       {/* 第四區塊：特殊企劃 */}
-      <section>
-        <ChromeHeading className="text-2xl">Special Projects</ChromeHeading>
-        <p className="mb-4 mt-1 text-xs text-deep-blue/50">特殊企劃</p>
+      <Section eyebrow="Beyond The Grid" title="Special Projects" description="特殊企劃">
         {!data.configured ? (
           <EmptyState>尚未連接資料庫。</EmptyState>
         ) : data.series.length === 0 ? (
           <EmptyState>
-            目前還沒有已發佈的特殊企劃系列——例如「NewJeans〈How Sweet〉cover
-            企劃」可以之後透過後台補充系列介紹、圖片與影片後發佈。
+            目前還沒有已發佈的特殊企劃系列——例如「NewJeans〈How Sweet〉cover 企劃」可以之後透過後台補充系列介紹、
+            圖片與影片後發佈。
           </EmptyState>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {data.series.map((s) => (
-              <Link
-                key={s.id}
-                href={`/special-projects/${s.id}`}
-                className="block rounded-xl border border-deep-blue/10 bg-white p-5 transition hover:border-ice-blue hover:shadow-md"
-              >
-                <p className="font-semibold text-deep-blue">{s.series_name}</p>
-                {s.description && (
-                  <p className="mt-1 line-clamp-2 text-xs text-deep-blue/50">
-                    {s.description}
-                  </p>
-                )}
-              </Link>
+              <SeriesCard key={s.id} series={s} />
             ))}
           </div>
         )}
-      </section>
+      </Section>
     </div>
   );
 }

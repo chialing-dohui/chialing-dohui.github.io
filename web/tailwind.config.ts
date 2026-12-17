@@ -9,10 +9,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
         // Minimal Y2K x Chrome Typography 色彩語言（PROJECT_PLAN.md 第14.3節）
-        // 這裡先定調色彩方向，實際 HEX 色票留到 Phase 3 正式刻版型時再微調。
         "mist-white": "#F6F7FA", // 淺灰白
         "ice-blue": "#DCEBFA", // 冰藍
         "deep-blue": "#13264B", // 深藍
@@ -21,6 +18,20 @@ const config: Config = {
           DEFAULT: "#AEB6C2",
           dark: "#5B6472",
         },
+      },
+      fontFamily: {
+        sans: ["var(--font-geist-sans)", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "monospace"],
+      },
+      boxShadow: {
+        chrome: "0 1px 0 rgba(255,255,255,0.6) inset, 0 8px 24px -12px rgba(19,38,75,0.25)",
+      },
+      backgroundImage: {
+        "grid-faint":
+          "linear-gradient(rgba(19,38,75,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(19,38,75,0.05) 1px, transparent 1px)",
+      },
+      backgroundSize: {
+        grid: "28px 28px",
       },
     },
   },

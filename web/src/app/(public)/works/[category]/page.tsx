@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ChromeHeading } from "@/components/ui/chrome-heading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { WorkCard } from "@/components/works/work-card";
@@ -8,7 +9,35 @@ import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-/** 分類列表頁（/works/[category]）—— Phase 2 功能性佔位版本，正式版型留待 Phase 3。 */
+const CATEGORY_ICON: Record<string, string> = {
+  film_media: "🎬",
+  brand_commercial: "🛍️",
+  personal_life: "🌿",
+  public_affairs: "📢",
+};
+
+async function getCategory(categoryKey: string) {
+  if (!isSupabaseConfigured()) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("categories").select("*").eq("key", categoryKey).maybeSingle<Category>();
+  return data;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}): Promise<Metadata> {
+  const { category: categoryKey } = await params;
+  const category = await getCategory(categoryKey);
+  if (!category) return {};
+  return {
+    title: category.display_name_short,
+    description: `${category.display_name_full}分類作品`,
+    alternates: { canonical: `/works/${category.key}` },
+  };
+}
+
 export default async function CategoryPage({
   params,
 }: {
@@ -45,9 +74,14 @@ export default async function CategoryPage({
   const workList = (works ?? []) as Work[];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-2 px-5 py-10">
-      <ChromeHeading className="text-2xl">{category.display_name_short}</ChromeHeading>
-      <p className="mb-6 text-xs text-deep-blue/50">{category.display_name_full}</p>
+    <div className="mx-auto max-w-6xl space-y-8 px-5 py-10">
+      <div className="space-y-1 text-center sm:text-left">
+        <span className="text-4xl">{CATEGORY_ICON[category.key] ?? "✨"}</span>
+        <ChromeHeading as="h1" className="text-3xl">
+          {category.display_name_short}
+        </ChromeHeading>
+        <p className="text-xs text-deep-blue/50">{category.display_name_full}</p>
+      </div>
       {workList.length === 0 ? (
         <EmptyState>這個分類目前還沒有已發佈的作品。</EmptyState>
       ) : (
