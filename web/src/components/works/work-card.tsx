@@ -8,6 +8,18 @@ function formatViewCount(n: number): string {
   return n.toLocaleString();
 }
 
+function formatPublishedDate(publishedAt: string | null, precision: string | null): string | null {
+  if (!publishedAt) return null;
+  const date = new Date(publishedAt);
+  if (Number.isNaN(date.getTime())) return null;
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  if (precision === "day") return `${year}年${month}月${day}日`;
+  if (precision === "month") return `${year}年${month}月`;
+  return `${year}年`;
+}
+
 /**
  * 全站統一的 9:16 直式作品卡片——排行榜、近期作品、作品總覽、產業分類頁、
  * 業主作品頁都使用這一份規格（Phase 3 V3 修正稿 01／02）。
@@ -21,6 +33,8 @@ export function WorkCard({
   rank?: number;
   category?: Category;
 }) {
+  const publishedDate = formatPublishedDate(work.published_at, work.published_at_precision);
+
   return (
     <div>
       <Link href={`/work/${work.id}`} className="group block">
@@ -56,7 +70,10 @@ export function WorkCard({
             {formatViewCount(work.view_count)}
           </span>
         </div>
-        <h3 className="mt-2 line-clamp-2 text-sm font-bold text-deep-blue">{work.title}</h3>
+        {publishedDate && (
+          <p className="mt-1.5 font-mono text-[11px] font-medium text-deep-blue/60">{publishedDate}</p>
+        )}
+        <h3 className="mt-1 line-clamp-2 text-sm font-bold text-deep-blue">{work.title}</h3>
       </Link>
       <div className="mt-1 flex flex-wrap gap-1">
         {category && (

@@ -54,7 +54,7 @@ export function SectionTitle({
         width={asset.width}
         height={asset.height}
         priority={priority}
-        className="title-img object-contain"
+        className="title-img mx-auto object-contain"
         style={{ ["--th-mobile" as string]: `${mobileH}px`, ["--th-desktop" as string]: `${desktopH}px` }}
         sizes="(max-width: 640px) 50vw, 400px"
       />

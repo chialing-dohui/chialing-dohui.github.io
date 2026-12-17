@@ -6,7 +6,7 @@ export function Footer() {
   return (
     <footer id="contact" className="scroll-mt-24 border-t-2 border-deep-blue/90 bg-ice-blue/20">
       <div className="mx-auto max-w-6xl space-y-4 px-5 py-14 text-center">
-        <SectionTitle as="h2" titleKey="contact" className="mx-auto" />
+        <SectionTitle as="h2" titleKey="contact" />
         <p className="text-sm text-deep-blue/60">歡迎一切有趣及合理的合作</p>
         <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-deep-blue/70">
           <a className="underline-offset-4 hover:text-deep-blue hover:underline" href={`mailto:${SITE.email}`}>
