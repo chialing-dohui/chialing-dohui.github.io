@@ -6,7 +6,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Sparkle } from "@/components/ui/sparkle";
 import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
 import { SectionTitle } from "@/components/ui/section-title";
-import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { CategoryCard } from "@/components/works/category-card";
 import { ClientCard } from "@/components/works/client-card";
 import { ContentTypeCard } from "@/components/works/content-type-card";
@@ -148,8 +147,7 @@ export function HomeContent() {
       {/* 1｜Reels 瀏覽數排行榜 */}
       <section id="ranking" className="scroll-mt-24">
         <RetroRankingWindow titleKey="ranking">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <SegmentedTabs />
+          <div className="mb-3 flex justify-end">
             <Link href="/works" className="font-mono text-xs font-bold text-deep-blue hover:underline">
               全站 Top 10 →
             </Link>
