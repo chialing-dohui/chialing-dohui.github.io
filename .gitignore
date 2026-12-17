@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# Node / Next.js (web/)
+web/node_modules
+web/.next
+web/out
+web/build
+web/.env*.local
+web/*.tsbuildinfo
+web/next-env.d.ts
+npm-debug.log*
+
+# editor
+*.swp
