@@ -104,4 +104,4 @@
 - **作品卡片新增發布日期**：全站共用的 `web/src/components/works/work-card.tsx` 在影片縮圖下方、標題上方新增日期，資料來源是資料庫既有的 `published_at`＋`published_at_precision`（年／年月／年月日）欄位，不是新增欄位。依精確度自動顯示「2025年9月14日」／「2026年5月」／「2023年」三種格式。此元件同時被排行榜、近期作品、ALL WORKS、產業分類頁、業主作品頁共用，一次修改全站生效。
 - **修正 LET'S WORK TOGETHER 置中 bug**：第14.7節當時誤判「已經置中、不需修改」。真正原因是 Tailwind 預設把所有 `<img>` 設為 `display:block`，而置中用的 `mx-auto` 當初加在外層 `<h2>` 標籤（本身滿版寬度，加了沒用），而不是圖片本身。已修正 `web/src/components/ui/section-title.tsx`，把置中樣式移到圖片本身；同時清掉 `footer.tsx` 裡原本沒作用的設定。
 - **驗證**：`npm run build`／`npm run lint` 皆通過；桌機1440px／手機390px已在瀏覽器實際渲染確認：各卡片日期顯示正確（含年/年月/年月日三種精確度）、LET'S WORK TOGETHER 標題正確置中、REELS RANKING等其餘五個大標題排版未受影響，console 無錯誤。
-- **Git**：本輪異動待本機 commit，沒有推送
+- **Git**：本輪異動已本機 commit（`b06bd53`），沒有推送
