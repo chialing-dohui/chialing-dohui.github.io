@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
  */
 export function StampFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`relative mx-auto max-w-[1600px] ${className}`}>
+    <div className={`relative mx-auto w-full lg:w-[74%] lg:max-w-[1500px] ${className}`}>
       <div className="stamp-edge border border-deep-blue/25 bg-white shadow-[0_20px_60px_-20px_rgba(10,20,60,0.45)]">
         {children}
       </div>

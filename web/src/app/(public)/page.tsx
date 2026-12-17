@@ -35,21 +35,19 @@ export default async function HomePage() {
     <div className="space-y-14 px-4 py-8 sm:px-8 sm:py-10">
       {/* Header 區塊由 (public)/layout.tsx 的 <Navbar /> 提供 */}
 
-      {/* Hero：維持設計稿的構圖比例與高度，不放大主標題、不加額外留白 */}
-      <section className="relative grid gap-4 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-2">
-        <Image
-          src="/design/hero-dv-camera.png"
-          alt=""
-          width={120}
-          height={90}
-          className="absolute -top-4 left-0 hidden w-24 -rotate-6 sm:block"
-          aria-hidden="true"
-        />
-        <div className="hidden sm:block sm:w-24" aria-hidden="true" />
-
-        <div className="relative space-y-2">
-          <Sparkle size={20} className="absolute -top-2 left-16 sm:left-36" />
-          <Sparkle size={14} className="absolute right-20 top-4 opacity-70" />
+      {/* Hero：左側字標+文案+按鈕、右側手機/CD拼貼，垂直置中對齊；高度完全由內容自然撐開，不加人工留白 */}
+      <section className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:gap-10">
+        <div className="relative w-full space-y-2 sm:w-[48%]">
+          <Image
+            src="/design/hero-dv-camera.png"
+            alt=""
+            width={1245}
+            height={926}
+            className="absolute -left-4 -top-9 hidden w-16 -rotate-6 sm:block lg:w-20 lg:-top-11"
+            aria-hidden="true"
+          />
+          <Sparkle size={16} className="absolute -top-1 left-20 sm:left-28" />
+          <Sparkle size={11} className="absolute right-6 top-1 opacity-70 sm:right-10" />
 
           <h1>
             <Image
@@ -58,7 +56,7 @@ export default async function HomePage() {
               width={2071}
               height={416}
               priority
-              className="h-auto w-full max-w-[460px]"
+              className="h-auto w-full"
             />
           </h1>
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-deep-blue/70 sm:text-sm">
@@ -82,12 +80,13 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div className="relative mx-auto hidden w-full max-w-[220px] sm:col-start-2 sm:row-start-1 sm:ml-auto sm:block sm:justify-self-end">
+        <div className="hidden sm:block sm:w-[38%]">
           <Image
             src="/design/hero-collage.png"
             alt="CD 隨身聽與翻蓋手機的 Y2K 視覺拼貼"
             width={1368}
             height={1029}
+            priority
             className="h-auto w-full"
           />
         </div>

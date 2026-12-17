@@ -1,11 +1,12 @@
 # 個人短影音作品集網站（Portfolio CMS）開發計畫
 
-> 版本：v0.12（首頁局部調整：暫停Featured/Special Projects展示、新增課程招生公告欄、Let's Work Together置中，待您實際瀏覽確認；尚未進入 Phase 4）
+> 版本：v0.13（緊急修正：Hero留白與構圖bug——白色畫布過寬、Hero高度異常、字標與手機圖堆疊，已還原設計稿比例，待您實際瀏覽確認；尚未進入 Phase 4）
 > 撰寫對象：沒有工程背景的網站擁有者（您）
 > 目標：先把「要做什麼」「怎麼做」想清楚，確認後才開始動工
 
 ## 版本紀錄
 
+- **v0.13**：修正首頁 Hero 嚴重留白與構圖錯誤（見第14.8節）。這是一個真正的 CSS bug，不是設計調整：①找到根因——Hero 原本用 CSS Grid 排版，品牌字標文字區塊因為跟手機/CD拼貼圖搶同一個格子，被瀏覽器自動擠到第二列，導致文字出現在圖片下方、整塊往下墜，產生大量無意義空白；②同時發現白色畫布寬度沒有任何上限設定，桌機下幾乎占滿整個視窗（約97%），銀藍波紋背景被擠成一條窄邊；③已將 Hero 改為單純的左右兩欄排版（左：字標＋文案＋按鈕，右：手機/CD拼貼，垂直置中對齊），白色畫布改為桌機下約73-74%寬度並置中。已用瀏覽器實際測量驗證：1440px與1920px下，畫布寬度比例、字標寬度比例（48%）、手機圖寬度比例（38%）全部落在您要求的範圍內，REELS RANKING 排行榜在兩種尺寸下都完整出現在第一screen。
 - **v0.12**：在已確認的視覺設計基礎上做4項局部調整（見第14.7節），不重新設計版型：①首頁暫停顯示 FEATURED PROJECTS／SPECIAL PROJECTS 兩區塊及其導覽入口，資料／資料庫欄位／特殊企劃架構／後台管理功能完全保留，未刪除任何資料，日後可重新開放；②最上方新增深藍底白字的課程招生公告欄（連到 https://dohuidiary.pocketsite.app/ ，新分頁開啟），不影響 Hero 高度與構圖；③LET'S WORK TOGETHER 標題、文案、聯絡方式改為水平置中；④首頁區塊順序調整為：課程公告欄→Header→Hero→Reels Ranking→Browse by Industry→Browse by Client→Latest Works→About Me→Let's Work Together，首頁內嵌的「ALL WORKS」預覽區塊也一併移除（獨立 `/works` 作品資料庫頁面與其篩選/搜尋功能不受影響，完整保留）。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.11**：依您提供的 `design-reference/portfolio-final-design.webp`（實際收到的檔案是誤包成 zip 的 `portfolio-final-v3.png`，已解壓縮還原，詳見第14.6節說明）＋ `design-reference/assets/titles/` 九組標題圖片，完成以下調整（見第14.6節，取代14.5的卡片斷點與標題字體部分）：①全站固定大標題全部改用您提供的透明背景 PNG（不再是模擬字體），含大寫字高一致化處理；②Reels 卡片網格改為手機3／稍寬手機4／平板4-5／一般桌機筆電6／大型桌機(≥1536px)8；③卡片新增置中小型播放圖示；④ALL WORKS 頁重作為可搜尋、可依分類／業主篩選、可切換排序的復古數位檔案瀏覽視窗；⑤產業分類頁／業主作品頁改用同一套復古視窗外框，不再是純文字頁面；⑥FEATURED PROJECTS 改為較大型編輯式案例卡；⑦修正 Tailwind 設定缺少 `src/lib/` 掃描路徑的 bug（導致上一輪部分網格斷點樣式從未被產生）。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.10**：依您提供的 `design-reference/portfolio-final-v3.png` 修正稿，完成以下調整（見第14.5節，取代14.4的卡片／標題規格部分）：①全站作品卡片改為 9:16 直式 Reels 規格；②卡片新增「產業分類」＋「合作業主」兩種可點擊標籤；③修正作品04合作品牌欄位格式錯誤（「大嘻哈時代 2」→「大嘻哈時代2」），同步修正 CSV 與 `PORTFOLIO_MIGRATION.md`；④新增「BROWSE BY CLIENT」業主索引區塊（即時從真實資料聚合，不需新增資料庫欄位）；⑤全站固定大標題移除銀色金屬漸層字體，統一改為深藍粗斜體（標題圖片素材目前缺少，已列出待補清單，暫以同款網頁字體頂著）；⑥首頁新增 About Me 區塊，調整區塊順序。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
@@ -587,6 +588,29 @@ Phase 8（未來）　Instagram Graph API 串接
 - **LET'S WORK TOGETHER 置中**：`footer.tsx` 本來就有 `text-center` 容器，標題圖片（inline 元素）與文案已經置中；本輪確認無需額外修改,已在瀏覽器實際核對置中效果正確。
 - **首頁區塊順序精簡**：課程公告欄→Header→Hero→Reels Ranking→Browse by Industry→Browse by Client→Latest Works→About Me→Let's Work Together。首頁內嵌的「ALL WORKS」預覽區塊（`<section id="all-works">`）已移除，不再與獨立的 `/works` 頁面重複；`/works` 頁面本身（搜尋／分類篩選／業主篩選／排序）完全不受影響，照常保留。
 - **已知限制**：`sitemap.ts` 在 Supabase 設定完成後仍會為 `project_series` 產生 `/special-projects/[slug]` 的 sitemap 項目——目前 Supabase 尚未設定（本機仍用 local data fallback），這段程式碼實際上未被執行，沒有對外曝光的影響；等您日後決定重新開放特殊企劃展示時，再一併檢視是否需要調整。
+
+### 14.8 🚨 緊急修正：Hero留白與構圖bug（CSS修正，不是重新設計）
+
+> 2026-12-17 更新：您回報首頁 Hero 出現嚴重留白與構圖錯誤，要求直接比對 `design-reference/portfolio-final-design.png`（原始設計稿）修正，不重新設計。
+
+- **根本原因①（構圖錯亂）**：Hero 原本用 CSS Grid（`grid-cols-[auto_1fr]`）排版，手機/CD拼貼圖被明確指定放在「第2欄、第1列」，但品牌字標／文案／按鈕那一整塊沒有指定位置，瀏覽器自動排版時發現「第2欄第1列」已經被拼貼圖佔走，於是把文字區塊整個擠到「第2欄、第2列」——也就是圖片下面另開一行。這就是畫面上文字和圖片沒有並排、而是上下堆疊、中間出現大片空白的真正原因。
+- **根本原因②（畫布過寬）**：`StampFrame` 元件（白色郵票齒孔畫布）原本只有 `max-w-[1600px]`，在一般桌機（1440px、1920px）下完全不會觸發這個上限，畫布因此幾乎占滿整個視窗寬度（約97%），銀藍色波紋背景被壓縮成只剩幾十像素的窄邊，與設計稿中「背景與畫布對半分」的比例完全不符。
+- **修正方式**：
+  - `web/src/app/(public)/page.tsx` 的 Hero 區塊改寫為單純的 flex 兩欄排版（`flex sm:flex-row sm:items-center`）：左欄＝字標＋文案＋按鈕（含攝影機用 `absolute` 定位疊在字標左上角、不佔格子），右欄＝手機/CD拼貼圖，兩欄垂直置中對齊，不再使用會搶格子的 Grid。
+  - `web/src/components/ui/stamp-frame.tsx` 新增 `lg:w-[74%]`，`web/src/app/(public)/layout.tsx` 的外層包版 padding 在 `lg:` 以上改為 0（讓畫布自己的寬度百分比生效，不被外層 padding 疊加影響）。
+  - 手機版（`sm:` 以下）維持原本行為不變：畫布維持接近全寬、手機/CD拼貼圖維持隱藏（原本就只在 `sm:` 以上顯示），確保這次修正只影響桌機版的留白問題，沒有意外改動手機版畫面。
+- **素材透明邊界檢查**：用程式逐像素解析 `brand-wordmark.png`、`hero-collage.png`、`hero-dv-camera.png` 三個 PNG 的 alpha 色版，確認三張圖的實際可見範圍都已經頂到畫布邊緣（透明留白＝0%），不是這三個素材檔案本身有多餘留白，問題完全出在上述兩個 CSS bug，因此沒有裁切任何素材。
+- **實測數據**（瀏覽器實際渲染＋`getBoundingClientRect()`量測，數字就是比例，不是用眼睛猜的）：
+
+  | 項目 | 您的要求 | 1440px 實測 | 1920px 實測 |
+  |---|---|---|---|
+  | 白色畫布寬度／視窗寬度 | 72%～82% | 73.2% | 73.4% |
+  | 品牌字標寬度／Hero寬度 | 45%～50% | 48.0% | 48.0% |
+  | 手機/CD拼貼寬度／Hero寬度 | 35%～40% | 38.0% | 38.0% |
+  | Hero本身高度（不含公告欄/Header） | 1440px下約260～320px | 283px | 384px（隨畫布等比放大，1920px本來就該比1440px高） |
+  | REELS RANKING 是否在第一屏 | 是 | 是（ranking區塊距頂510px，1440×900可見） | 是（距頂611px，1920×1080可見） |
+
+- **已知限制**：無。本輪沒有發現需要裁切的素材，也沒有其他未解決的留白問題。
 
 ---
 

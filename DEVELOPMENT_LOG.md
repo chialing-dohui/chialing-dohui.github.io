@@ -79,4 +79,20 @@
 - **首頁區塊順序**：公告欄→Header→Hero→Reels Ranking→Browse by Industry→Browse by Client→Latest Works→About Me→Let's Work Together
 - **LET'S WORK TOGETHER 置中**：檢查後確認 `footer.tsx` 既有的 `text-center` 容器已讓標題圖片與文案正確置中，無需額外修改
 - **驗證**：`npm run build`／`npm run lint` 皆通過；桌機1440px、手機390px首頁已在瀏覽器實際渲染確認公告欄顯示與連結正確、Featured/Special區塊已消失、區塊順序正確、Contact區塊置中正確，console 無錯誤
+- **Git**：本輪異動已本機 commit（`8e030a2`），沒有推送
+
+## 2026-12-17 — 緊急修正：Hero留白與構圖bug（第六輪）
+
+> 您回報首頁 Hero 出現嚴重留白與構圖問題，要求直接比對 `design-reference/portfolio-final-design.png` 修正 CSS，不重新設計，詳見 [PROJECT_PLAN.md 第14.8節](PROJECT_PLAN.md)。
+
+- **找到根因，不是單純調整數值**：
+  1. Hero 原本用 CSS Grid 排版，手機/CD拼貼圖被明確指定在「第2欄第1列」，字標文案區塊沒有指定位置，自動排版時被擠到「第2欄第2列」（圖片下面另開一行），造成文字與圖片上下堆疊、中間大片空白
+  2. `StampFrame`（白色郵票齒孔畫布）原本沒有桌機寬度上限，在1440px/1920px下畫布幾乎占滿整個視窗（約97%），銀藍波紋背景被壓成窄邊
+- **修正**：
+  - `web/src/app/(public)/page.tsx`：Hero 改為單純 flex 兩欄（左：字標+文案+按鈕，攝影機用 `absolute` 疊在字標左上角；右：手機/CD拼貼），`sm:items-center` 垂直置中對齊，不再用會搶格子的 Grid
+  - `web/src/components/ui/stamp-frame.tsx`：新增 `lg:w-[74%]`；`web/src/app/(public)/layout.tsx`：外層 padding 在 `lg:` 以上改為0，避免跟畫布百分比寬度疊加
+  - 手機版（`sm:`以下）畫布寬度與手機/CD拼貼圖隱藏行為維持原狀，沒有被這次修正影響
+- **素材檢查**：寫了一個 Node.js 腳本逐像素解析 `brand-wordmark.png`／`hero-collage.png`／`hero-dv-camera.png` 的 alpha 色版，確認三張圖都已經頂到畫布邊緣（透明留白0%），確認問題出在 CSS 不是素材本身，沒有裁切任何圖片
+- **實測驗證**（瀏覽器 `getBoundingClientRect()` 量測，不是用眼睛猜）：1440px下畫布寬度比例73.2%、字標48.0%、手機圖38.0%、Hero高度283px、REELS RANKING距頂510px；1920px下畫布寬度比例73.4%、字標48.0%、手機圖38.0%、REELS RANKING距頂611px——全部落在您要求的範圍內，兩種尺寸下排行榜都完整出現在第一屏
+- **驗證**：`npm run build`／`npm run lint` 皆通過；桌機1440px／1920px／手機390px首頁已在瀏覽器實際渲染確認，console 無錯誤
 - **Git**：本輪異動待本機 commit，沒有推送
