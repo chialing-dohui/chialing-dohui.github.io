@@ -1,11 +1,12 @@
 # 個人短影音作品集網站（Portfolio CMS）開發計畫
 
-> 版本：v0.11（Phase 3 最終視覺還原：Reels卡片改依畫布寬度分段、統一標題圖片素材、ALL WORKS 改為可搜尋/篩選的復古數位檔案視窗，待您實際瀏覽確認；尚未進入 Phase 4）
+> 版本：v0.12（首頁局部調整：暫停Featured/Special Projects展示、新增課程招生公告欄、Let's Work Together置中，待您實際瀏覽確認；尚未進入 Phase 4）
 > 撰寫對象：沒有工程背景的網站擁有者（您）
 > 目標：先把「要做什麼」「怎麼做」想清楚，確認後才開始動工
 
 ## 版本紀錄
 
+- **v0.12**：在已確認的視覺設計基礎上做4項局部調整（見第14.7節），不重新設計版型：①首頁暫停顯示 FEATURED PROJECTS／SPECIAL PROJECTS 兩區塊及其導覽入口，資料／資料庫欄位／特殊企劃架構／後台管理功能完全保留，未刪除任何資料，日後可重新開放；②最上方新增深藍底白字的課程招生公告欄（連到 https://dohuidiary.pocketsite.app/ ，新分頁開啟），不影響 Hero 高度與構圖；③LET'S WORK TOGETHER 標題、文案、聯絡方式改為水平置中；④首頁區塊順序調整為：課程公告欄→Header→Hero→Reels Ranking→Browse by Industry→Browse by Client→Latest Works→About Me→Let's Work Together，首頁內嵌的「ALL WORKS」預覽區塊也一併移除（獨立 `/works` 作品資料庫頁面與其篩選/搜尋功能不受影響，完整保留）。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.11**：依您提供的 `design-reference/portfolio-final-design.webp`（實際收到的檔案是誤包成 zip 的 `portfolio-final-v3.png`，已解壓縮還原，詳見第14.6節說明）＋ `design-reference/assets/titles/` 九組標題圖片，完成以下調整（見第14.6節，取代14.5的卡片斷點與標題字體部分）：①全站固定大標題全部改用您提供的透明背景 PNG（不再是模擬字體），含大寫字高一致化處理；②Reels 卡片網格改為手機3／稍寬手機4／平板4-5／一般桌機筆電6／大型桌機(≥1536px)8；③卡片新增置中小型播放圖示；④ALL WORKS 頁重作為可搜尋、可依分類／業主篩選、可切換排序的復古數位檔案瀏覽視窗；⑤產業分類頁／業主作品頁改用同一套復古視窗外框，不再是純文字頁面；⑥FEATURED PROJECTS 改為較大型編輯式案例卡；⑦修正 Tailwind 設定缺少 `src/lib/` 掃描路徑的 bug（導致上一輪部分網格斷點樣式從未被產生）。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.10**：依您提供的 `design-reference/portfolio-final-v3.png` 修正稿，完成以下調整（見第14.5節，取代14.4的卡片／標題規格部分）：①全站作品卡片改為 9:16 直式 Reels 規格；②卡片新增「產業分類」＋「合作業主」兩種可點擊標籤；③修正作品04合作品牌欄位格式錯誤（「大嘻哈時代 2」→「大嘻哈時代2」），同步修正 CSV 與 `PORTFOLIO_MIGRATION.md`；④新增「BROWSE BY CLIENT」業主索引區塊（即時從真實資料聚合，不需新增資料庫欄位）；⑤全站固定大標題移除銀色金屬漸層字體，統一改為深藍粗斜體（標題圖片素材目前缺少，已列出待補清單，暫以同款網頁字體頂著）；⑥首頁新增 About Me 區塊，調整區塊順序。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.9**：依您提供的 `design-reference/portfolio-final-design.png` 高擬真驗收稿與獨立素材，Pixel-perfect 還原前台視覺（見第14.4節，取代14.3方向），8支作品改用真實 migration-assets 資料顯示（不等 Supabase），詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
@@ -576,6 +577,16 @@ Phase 8（未來）　Instagram Graph API 串接
 - **FEATURED PROJECTS 改為編輯式大卡**：新增 `FeaturedProjectCard` 元件（橫式封面＋完整摘要＋標籤），一排最多2張，不是密集的 9:16 網格。
 - **Hero 比例**：維持構圖不變，微調了間距讓 Header＋Hero 合計高度更貼近畫布寬度的26%，沒有放大品牌字標或增加留白。
 - **已知無法 100% 還原的部分**（延續14.4／14.5）：區塊大標題字體問題已解決（本輪已套用真實圖片）；精選案例／特殊企劃區塊沿用新視覺語言延伸（原始驗收稿沒有畫到這兩區塊，原因同前）。
+
+### 14.7 首頁局部調整（在14.6基礎上微調，不重新設計版型）
+
+> 2026-12-17 更新：您要求在已確認的視覺基礎上做4項局部修改，其餘版型、背景、裝飾、字標、作品排列及功能維持不變。
+
+- **暫停 FEATURED PROJECTS／SPECIAL PROJECTS 展示**：首頁已移除這兩個區塊與其連結（`web/src/app/(public)/page.tsx` 不再 import `getFeaturedWorks`／`getPublishedSeriesList`／`FeaturedProjectCard`／`SeriesCard`）。**沒有刪除任何資料**——`works-data.ts` 的 `getFeaturedWorks()`／`getPublishedSeriesList()`、`FeaturedProjectCard`／`SeriesCard` 元件、`/special-projects/[slug]` 詳細頁路由、資料庫 `project_type`/`series_id`/`project_series`/`series_images` 欄位與資料表規劃全部保留，日後只要把這兩段 JSX 加回首頁即可重新開放，不需要重建資料。
+- **新增課程招生公告欄**：新元件 `web/src/components/layout/announcement-bar.tsx`，深藍底（沿用品牌 `bg-deep-blue`）、白色粗體置中文字「✦ 2027短影音課程 北中南開課中! →」，整條可點擊，連到 `https://dohuidiary.pocketsite.app/`（`target="_blank"`，新分頁開啟）。桌機高度 36px、手機最小 32px（`min-h-[32px] sm:min-h-[36px]`），沒有跑馬燈或閃爍動畫。放在 `(public)/layout.tsx` 的 `StampFrame` 內、`<Navbar />` 正上方，不影響 Hero 本身的高度與構圖。
+- **LET'S WORK TOGETHER 置中**：`footer.tsx` 本來就有 `text-center` 容器，標題圖片（inline 元素）與文案已經置中；本輪確認無需額外修改,已在瀏覽器實際核對置中效果正確。
+- **首頁區塊順序精簡**：課程公告欄→Header→Hero→Reels Ranking→Browse by Industry→Browse by Client→Latest Works→About Me→Let's Work Together。首頁內嵌的「ALL WORKS」預覽區塊（`<section id="all-works">`）已移除，不再與獨立的 `/works` 頁面重複；`/works` 頁面本身（搜尋／分類篩選／業主篩選／排序）完全不受影響，照常保留。
+- **已知限制**：`sitemap.ts` 在 Supabase 設定完成後仍會為 `project_series` 產生 `/special-projects/[slug]` 的 sitemap 項目——目前 Supabase 尚未設定（本機仍用 local data fallback），這段程式碼實際上未被執行，沒有對外曝光的影響；等您日後決定重新開放特殊企劃展示時，再一併檢視是否需要調整。
 
 ---
 

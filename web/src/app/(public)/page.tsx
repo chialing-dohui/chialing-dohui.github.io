@@ -9,20 +9,10 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { RetroWindow } from "@/components/ui/retro-window";
 import { CategoryCard } from "@/components/works/category-card";
 import { ClientCard } from "@/components/works/client-card";
-import { FeaturedProjectCard } from "@/components/works/featured-project-card";
-import { SeriesCard } from "@/components/works/series-card";
 import { WorkCard } from "@/components/works/work-card";
 import { buildWorkItemListJsonLd, SITE } from "@/lib/seo";
 import { CLIENT_GRID_CLASS, WORK_GRID_CLASS } from "@/lib/ui-constants";
-import {
-  getAllWorks,
-  getCategories,
-  getClients,
-  getFeaturedWorks,
-  getLatestWorks,
-  getPublishedSeriesList,
-  getRankedWorks,
-} from "@/lib/works-data";
+import { getCategories, getClients, getLatestWorks, getRankedWorks } from "@/lib/works-data";
 import type { Category } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -30,16 +20,12 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [ranking, categoriesResult, clientsResult, allWorksResult, latest, featured, seriesResult] =
-    await Promise.all([
-      getRankedWorks(8),
-      getCategories(),
-      getClients(),
-      getAllWorks(),
-      getLatestWorks(8),
-      getFeaturedWorks(4),
-      getPublishedSeriesList(4),
-    ]);
+  const [ranking, categoriesResult, clientsResult, latest] = await Promise.all([
+    getRankedWorks(8),
+    getCategories(),
+    getClients(),
+    getLatestWorks(8),
+  ]);
 
   const categories = categoriesResult.categories;
   const categoryById = new Map(categories.map((c: Category) => [c.id, c]));
@@ -164,27 +150,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* 4｜作品總覽 */}
-      <section id="all-works" className="scroll-mt-24">
-        <div className="mb-5 flex items-center gap-3">
-          <SectionTitle as="h2" titleKey="works" className="whitespace-nowrap" />
-          <span className="hidden flex-1 border-t border-dashed border-deep-blue/30 sm:block" aria-hidden="true" />
-          <Link href="/works" className="whitespace-nowrap font-mono text-xs font-bold text-deep-blue hover:underline">
-            查看全部 →
-          </Link>
-        </div>
-        {allWorksResult.works.length === 0 ? (
-          <EmptyState>目前還沒有已發佈的作品。</EmptyState>
-        ) : (
-          <div className={WORK_GRID_CLASS}>
-            {allWorksResult.works.map((work) => (
-              <WorkCard key={work.id} work={work} category={categoryOf(work.category_id)} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 5｜近期作品 */}
+      {/* 4｜近期作品——完整的「全部作品」瀏覽／篩選在獨立的 /works 頁面 */}
       <section id="latest-works" className="scroll-mt-24">
         <div className="mb-5 flex items-center gap-3">
           <SectionTitle as="h2" titleKey="latest" className="whitespace-nowrap" />
@@ -208,34 +174,13 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* 6｜精選合作——較大型編輯式案例展示，不是密集 Reels 網格 */}
-      <section id="featured" className="scroll-mt-24">
-        <SectionTitle as="h2" titleKey="featured" className="mb-5" />
-        {featured.works.length === 0 ? (
-          <EmptyState>目前還沒有標記為「精選案例」的作品。</EmptyState>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {featured.works.map((work) => (
-              <FeaturedProjectCard key={work.id} work={work} category={categoryOf(work.category_id)} />
-            ))}
-          </div>
-        )}
-      </section>
+      {/*
+        FEATURED PROJECTS／SPECIAL PROJECTS 暫時從首頁移除（只是前台展示暫停，
+        資料、資料庫欄位、特殊企劃架構與後台管理功能完全保留，日後可視需求重新開放）。
+        見 PROJECT_PLAN.md 第14.7節。
+      */}
 
-      <section id="special-projects" className="scroll-mt-24">
-        <SectionTitle as="h2" titleKey="special" className="mb-5" />
-        {seriesResult.series.length === 0 ? (
-          <EmptyState>目前還沒有已發佈的特殊企劃系列。</EmptyState>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {seriesResult.series.map((s) => (
-              <SeriesCard key={s.id} series={s} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 8｜About Me——首頁區塊順序要求新增，內容與 /about 獨立頁共用同一份簡介 */}
+      {/* 5｜About Me——內容與 /about 獨立頁共用同一份簡介 */}
       <section id="about" className="scroll-mt-24">
         <SectionTitle as="h2" titleKey="about" className="mb-5" />
         <RetroWindow title="about_me.txt">

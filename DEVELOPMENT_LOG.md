@@ -68,3 +68,15 @@
 - **FEATURED PROJECTS**：新增 `FeaturedProjectCard` 編輯式大卡（橫式封面＋摘要＋標籤），取代原本的小型網格
 - **驗證**：`npm run build`／`npm run lint` 皆通過；桌機1440px／1600px（確認8欄大桌機斷點）／手機390px首頁、ALL WORKS 搜尋篩選互動、產業分類頁、大嘻哈時代2業主頁皆已在瀏覽器實際操作確認，console 無錯誤
 - **Git**：本輪異動已本機 commit，沒有推送
+
+## 2026-12-17 — 首頁局部調整：暫停Featured/Special展示／課程公告欄／Contact置中（第五輪）
+
+> 在已確認的視覺設計基礎上做4項局部修改，不重新設計版型，詳見 [PROJECT_PLAN.md 第14.7節](PROJECT_PLAN.md)。
+
+- **暫停 FEATURED PROJECTS／SPECIAL PROJECTS**：首頁（`web/src/app/(public)/page.tsx`）移除這兩個區塊與相關 import（`getFeaturedWorks`／`getPublishedSeriesList`／`FeaturedProjectCard`／`SeriesCard`）；資料層函式、元件、`/special-projects/[slug]` 路由與資料庫欄位規劃全部保留，沒有刪除任何資料，日後可直接加回
+- **新增課程招生公告欄**：新元件 `web/src/components/layout/announcement-bar.tsx`，深藍底白字置中、整條可點擊連到 `https://dohuidiary.pocketsite.app/`（新分頁開啟），置於 `(public)/layout.tsx` 的 `<Navbar />` 正上方，桌機36px／手機32px高度，無動畫
+- **首頁同時移除內嵌的「ALL WORKS」預覽區塊**：避免與獨立 `/works` 頁面的完整瀏覽/篩選功能重複；`/works` 頁面本身未受影響
+- **首頁區塊順序**：公告欄→Header→Hero→Reels Ranking→Browse by Industry→Browse by Client→Latest Works→About Me→Let's Work Together
+- **LET'S WORK TOGETHER 置中**：檢查後確認 `footer.tsx` 既有的 `text-center` 容器已讓標題圖片與文案正確置中，無需額外修改
+- **驗證**：`npm run build`／`npm run lint` 皆通過；桌機1440px、手機390px首頁已在瀏覽器實際渲染確認公告欄顯示與連結正確、Featured/Special區塊已消失、區塊順序正確、Contact區塊置中正確，console 無錯誤
+- **Git**：本輪異動待本機 commit，沒有推送
