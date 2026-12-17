@@ -25,7 +25,7 @@ export function CategoryCard({ category }: { category: Category }) {
           {CATEGORY_ICON[category.key] ?? "✨"}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-bold text-deep-blue">{category.display_name_full}</span>
+          <span className="block font-bold leading-snug text-deep-blue">{category.display_name_full}</span>
           <span className="block font-mono text-[11px] text-deep-blue/50">
             {CATEGORY_EN[category.key] ?? ""}
           </span>

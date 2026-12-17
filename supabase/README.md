@@ -1,5 +1,21 @@
 # Supabase 設定說明（這部分需要您親自操作）
 
+> 2026-12-17 更新（第十九輪）：`0009_api_grants.sql` 內容更新——您先前執行過的
+> 版本只修正了 `anon`（訪客）／`authenticated`（登入管理者）兩個角色，後來發現
+> 匯入腳本用的 `service_role`（略過RLS、Supabase後台專用的角色）在這個專案裡
+> **也**同樣沒有自動套用 GRANT 權限，一樣會被擋下來。檔案已經更新成同時補上
+> 這三個角色；**請重新執行一次最新版的 `0009_api_grants.sql`**（重複執行先前
+> 已經生效的 anon／authenticated 那兩段不會出錯，只是多补上 service_role 這段
+> 新內容）。
+>
+> 2026-12-17 更新（第十六輪）：新增 `0009_api_grants.sql`——您在東京專案實際執行
+> `full_init.sql` 後，確認14張資料表都已建立，但透過網站實測發現 API 回報
+> `permission denied for table ...`：這是因為 RLS 規則（誰能看哪些「列」）跟
+> PostgreSQL 資料表層級的 GRANT 權限（這個角色能不能碰這張表）是兩回事，
+> 專案初始化時這層 GRANT 沒有自動套用。`0009_api_grants.sql` 把這層權限補上，
+> 已經加進 `full_init.sql` 的最後面；**您目前只需要單獨執行這一份新檔案**
+> （不用重跑整份 `full_init.sql`），詳見步驟三下方的「🔧 權限修正」。
+>
 > 2026-12-17 更新（第十五輪）：新增 `supabase/full_init.sql`——把 `0001`～`0008`
 > 這8份 migrations 依正確順序整合成同一份檔案，專門給「全新、空的」Supabase
 > 專案使用，SQL Editor 貼一次就能執行完全部8份，不需要分8次複製貼上。
@@ -26,6 +42,7 @@ supabase/
     0006_site_settings.sql    ← 建立「課程公告」與「聯絡資訊」資料表，並寫入您目前的正式內容
     0007_content_types.sql    ← 建立「BROWSE BY CONTENT」七大內容類型資料表，串接次要標籤
     0008_clients_and_settings.sql ← 業主Logo／排序／首頁顯示，＋首頁展示數量／合作洽詢文案設定
+    0009_api_grants.sql      ← 補上14張表的PostgreSQL GRANT權限（RLS之外的另一層權限）
   README.md                   ← 本檔案
 ```
 
@@ -78,7 +95,7 @@ supabase/
    `0007_content_types.sql`、`0008_clients_and_settings.sql`
    （**順序很重要**，因為後面的檔案會用到前面建好的表；每份都建議另開一個 New query，
    執行完確認 Success 再開下一份）。
-4. 執行完後，左側選單點 **Table Editor**，應該會看到 15 張表：`categories`、`tags`、
+4. 執行完後，左側選單點 **Table Editor**，應該會看到 14 張表：`categories`、`tags`、
    `works`、`work_tags`、`work_outcomes`、`project_series`、`series_images`、
    `work_metrics_history`、`site_profile`、`profile_cases`、`profile_experience`、
    `site_settings`、`content_types`、`clients`。`categories` 應該有4筆分類資料；
@@ -87,6 +104,18 @@ supabase/
    已經有您的「關於我」正式文案；`site_settings` 應該已經有一筆課程公告＋聯絡資訊的
    資料；`clients` 一開始會是空的，執行完步驟五的匯入腳本後才會自動建立業主資料。
 5. 左側選單點 **Storage**，應該會看到一個叫 `media` 的儲存桶（bucket）。
+
+### 🔧 權限修正（如果網站或 API 回報 `permission denied for table ...`）
+
+14張表都建立成功後，實際讀取資料如果遇到這個錯誤訊息，代表資料表本身的
+PostgreSQL 存取權限（GRANT）沒有跟著自動設定好（這跟 RLS 規則是兩層不同的
+權限，RLS 正確不代表 GRANT 也正確）。修正方式：
+
+1. **SQL Editor** → **New query**，打開 `supabase/migrations/0009_api_grants.sql`，
+   複製全部內容貼上、執行，確認顯示 **Success**。
+2. 之後任何一張表的讀取都不應該再出現 `permission denied` 錯誤。如果是在
+   `full_init.sql` 執行「之前」就先做這個專案，`full_init.sql` 現在已經把
+   `0009` 的內容包含在最後面，不需要再另外執行一次。
 
 如果某一步出現紅字錯誤訊息，請把錯誤訊息截圖給我，不要自己嘗試修改 SQL 內容。
 
