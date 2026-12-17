@@ -183,53 +183,60 @@ export function HomeContent() {
         </RetroRankingWindow>
       </section>
 
-      {/* 2｜四大產業分類 */}
-      <section id="browse-industry" className="scroll-mt-24">
-        <SectionTitle as="h2" titleKey="industry" className="mb-5" />
-        {categories.length === 0 ? (
-          <EmptyState>分類資料尚未就緒。</EmptyState>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map((cat) => (
-              <CategoryCard key={cat.id} category={cat} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 3｜BROWSE BY CONTENT——跟產業分類、業主完全獨立的第三套分類系統 */}
-      {visibleContentTypes.length > 0 && (
-        <section id="browse-content" className="scroll-mt-24">
-          <SectionTitle as="h2" titleKey="content" className="mb-5" />
-          <div className={CONTENT_TYPE_GRID_CLASS}>
-            {visibleContentTypes.map((ct) => (
-              <ContentTypeCard key={ct.id} contentType={ct} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 4｜BROWSE BY CLIENT——獨立大區塊，不與產業分類擠在同一排；只顯示後台設定「首頁顯示」的業主 */}
-      <section id="browse-client" className="scroll-mt-24">
-        <SectionTitle as="h2" titleKey="client" className="mb-1" />
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <p className="text-sm text-deep-blue/60">依合作業主瀏覽作品</p>
-          {clients.length > homepageClients.length && (
-            <Link href="/works" className="font-mono text-xs font-bold text-deep-blue hover:underline">
-              更多業主 →
-            </Link>
+      {/*
+        2｜3｜4｜三套 BROWSE 分類區塊（產業／內容類型／業主）放在同一個較窄的
+        space-y 容器裡，讓彼此之間的垂直留白比其他區塊更緊湊一些；外層仍是這份
+        清單裡的其中一項，所以跟上（排行榜）下（近期作品）的距離維持不變。
+      */}
+      <div className="space-y-8">
+        {/* 2｜四大產業分類 */}
+        <section id="browse-industry" className="scroll-mt-24">
+          <SectionTitle as="h2" titleKey="industry" className="mb-5" />
+          {categories.length === 0 ? (
+            <EmptyState>分類資料尚未就緒。</EmptyState>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {categories.map((cat) => (
+                <CategoryCard key={cat.id} category={cat} />
+              ))}
+            </div>
           )}
-        </div>
-        {homepageClients.length === 0 ? (
-          <EmptyState>目前還沒有合作業主資料。</EmptyState>
-        ) : (
-          <div className={CLIENT_GRID_CLASS}>
-            {homepageClients.map((client) => (
-              <ClientCard key={client.name} client={client} />
-            ))}
-          </div>
+        </section>
+
+        {/* 3｜BROWSE BY CONTENT——跟產業分類、業主完全獨立的第三套分類系統 */}
+        {visibleContentTypes.length > 0 && (
+          <section id="browse-content" className="scroll-mt-24">
+            <SectionTitle as="h2" titleKey="content" className="mb-5" />
+            <div className={CONTENT_TYPE_GRID_CLASS}>
+              {visibleContentTypes.map((ct) => (
+                <ContentTypeCard key={ct.id} contentType={ct} />
+              ))}
+            </div>
+          </section>
         )}
-      </section>
+
+        {/* 4｜BROWSE BY CLIENT——獨立大區塊，不與產業分類擠在同一排；只顯示後台設定「首頁顯示」的業主 */}
+        <section id="browse-client" className="scroll-mt-24">
+          <SectionTitle as="h2" titleKey="client" className="mb-1" />
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <p className="text-sm text-deep-blue/60">依合作業主瀏覽作品</p>
+            {clients.length > homepageClients.length && (
+              <Link href="/works" className="font-mono text-xs font-bold text-deep-blue hover:underline">
+                更多業主 →
+              </Link>
+            )}
+          </div>
+          {homepageClients.length === 0 ? (
+            <EmptyState>目前還沒有合作業主資料。</EmptyState>
+          ) : (
+            <div className={CLIENT_GRID_CLASS}>
+              {homepageClients.map((client) => (
+                <ClientCard key={client.name} client={client} />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
 
       {/* 5｜近期作品——完整的「全部作品」瀏覽／篩選在獨立的 /works 頁面 */}
       <section id="latest-works" className="scroll-mt-24">

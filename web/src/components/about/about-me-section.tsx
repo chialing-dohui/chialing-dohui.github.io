@@ -19,15 +19,23 @@ export function AboutMeSection({
 
   return (
     <RetroWindow title="about_me.txt">
-      <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start sm:gap-6">
+      {/*
+        桌機版：row 不再用 items-start（頂部對齊＋圖片欄位固定佔25%寬），改用預設的
+        items-stretch，讓圖片欄位的高度自動等於右側文字欄位的實際高度，圖片本身用
+        h-full＋w-auto＋object-contain「以高度為準」等比例縮放並置中，欄位寬度
+        （sm:max-w-*）只設上限、不再強制撐滿25%，多餘空間自動留給文字。
+        手機版：圖片欄位固定寬度在140~180px之間（w-40=160px），維持原圖比例。
+        後台上傳新的人物圖片時套用的是同一份元件，自動套用相同尺寸限制。
+      */}
+      <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-stretch sm:gap-6">
         {profile.avatar_url && (
-          <div className="relative w-32 shrink-0 sm:w-1/4">
+          <div className="relative w-40 shrink-0 sm:w-auto sm:max-w-[200px] sm:self-stretch">
             <Image
               src={profile.avatar_url}
               alt={`${profile.name_zh} 虛擬人物形象`}
               width={272}
               height={190}
-              className="h-auto w-full object-contain"
+              className="h-auto w-full object-contain sm:h-full sm:w-auto sm:max-w-full"
               priority
             />
           </div>

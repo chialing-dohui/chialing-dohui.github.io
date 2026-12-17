@@ -4,6 +4,9 @@
 # Supabase CLI local cache
 supabase/.temp
 
+# Claude Code local-only settings
+.claude/settings.local.json
+
 # Node / Next.js (web/)
 web/node_modules
 web/.next
