@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { SITE, SITE_URL, buildSiteJsonLdGraph } from "@/lib/seo";
+import { SITE, SITE_URL, absoluteUrl, buildSiteJsonLdGraph } from "@/lib/seo";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -47,7 +47,9 @@ export const metadata: Metadata = {
     description: SITE.description,
     url: SITE_URL,
     siteName: SITE.siteName,
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: `${SITE.personName} — 短影音編導 Portfolio` }],
+    images: [
+      { url: absoluteUrl("/og-v2.jpg"), width: 1200, height: 630, alt: `${SITE.personName} — 短影音編導 Portfolio` },
+    ],
     locale: "zh_TW",
     type: "website",
   },
@@ -55,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${SITE.personName}+0 | 短影音編導`,
     description: SITE.description,
-    images: ["/og.jpg"],
+    images: [absoluteUrl("/og-v2.jpg")],
   },
 };
 

@@ -222,3 +222,14 @@
 - **內容類型卡片與產業分類卡片樣式統一**：原本兩種卡片的內距、圖示圓圈大小、文字字級、是否有箭頭都不一致；已把內容類型卡片的樣式對齊產業分類卡片（同樣的郵票邊框、圖示圓圈大小、文字層級、箭頭樣式），只有圖示本身保留原本的深藍色符號設計；業主分類卡片的淺紫色底色維持不變，繼續跟另外兩套分類系統做區隔。
 - **驗證**：`tsc --noEmit`／`npm run build`／`STATIC_EXPORT=true npm run build`／`npm run lint` 皆通過；瀏覽器實測桌機1280px／手機375px寬度下，三個標題視覺大小與字體完全一致、ABOUT ME圖片不再撐高區塊且置中對齊、區塊間距與卡片樣式符合要求。
 - **Git**：依您指示「完成後直接部署」，本輪完成後會推送並觸發 GitHub Actions 部署正式網站。
+
+## 2026-12-17 — 更新社群分享縮圖（Open Graph Image）（第十八輪）
+
+> 您提供新的縮圖設計檔 `design-reference/og-image-v2.png`，要求設為正式網站 LINE／Messenger／Facebook／Threads 分享時顯示的縮圖。
+
+- 原始設計檔尺寸 1734×907，跟 Open Graph 標準尺寸 1200×630 的比例只差一點點（裁掉左右各3px，幾乎無感），用這個方式對齊到剛好 1200×630，沒有拉伸變形構圖。
+- 新檔案存成 `web/public/og-v2.jpg`（新檔名，跟原本的 `og.jpg`不同，確保各平台重新抓取而不是沿用舊快取版本的縮圖）；原本的 `og.jpg`保留在原地未刪除，只是不再被任何頁面引用。
+- `web/src/app/layout.tsx` 的 `og:image`／`og:image:width`／`og:image:height`／`twitter:image` 全部改指向新檔案，且改用完整的 HTTPS 絕對網址（`https://chialing-dohui.github.io/og-v2.jpg`），不是原本的相對路徑，確保所有分享平台都能正確讀取。
+- favicon、網站名稱、其他前台版面皆未變動。
+- **驗證**：`tsc --noEmit`／`npm run lint`／`STATIC_EXPORT=true npm run build` 皆通過；檢查實際建置輸出的 HTML，確認 `og:image`系列標籤內容正確；瀏覽器實測首頁畫面、favicon、網站標題皆不受影響。
+- **Git**：依您指示「完成測試後直接commit、push並重新部署」。

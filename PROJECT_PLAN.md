@@ -1,11 +1,12 @@
 # 個人短影音作品集網站（Portfolio CMS）開發計畫
 
-> 版本：v0.24（BROWSE BY CONTENT 改用您提供的原始設計檔、裁切留白並對齊其他標題字體／ABOUT ME人物圖片依文字高度自動縮小並置中／三個BROWSE區塊間距縮減／內容類型卡片樣式對齊產業分類卡片；本輪完成後依您指示推送GitHub並部署正式網站）
+> 版本：v0.25（社群分享縮圖Open Graph Image換成您提供的新設計圖，裁切至標準1200×630、改用完整HTTPS絕對網址、新檔名避免快取；本輪完成後依您指示直接推送並部署正式網站）
 > 撰寫對象：沒有工程背景的網站擁有者（您）
 > 目標：先把「要做什麼」「怎麼做」想清楚，確認後才開始動工
 
 ## 版本紀錄
 
+- **v0.25**：更新社群分享縮圖（Open Graph Image）。您提供新設計圖 `design-reference/og-image-v2.png`（原始尺寸1734×907），裁切至標準1200×630（左右各裁掉3px，構圖幾乎無變化，無拉伸變形），存成新檔名 `web/public/og-v2.jpg`（確保LINE／Messenger／Facebook／Threads等平台重新抓取，不沿用舊版快取縮圖）；`og:image`／`og:image:width`／`og:image:height`／`twitter:image`改用完整HTTPS絕對網址指向新檔案；favicon、網站名稱、其他前台版面皆未變動。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)第十八輪。依您指示完成測試後直接推送並部署。
 - **v0.24**：您附上實際網站截圖指出的四項前台視覺問題：① BROWSE BY CONTENT 標題字體跟其他標題不一致的根本原因，是這張圖從一開始就不在原始設計素材裡（後來新增的「內容類型瀏覽」功能臨時產生的替代圖），逐一比對位元組確認其餘9張標題圖都跟原始設計素材完全一致；您提供原始設計檔後，裁掉多餘透明留白並依比例縮放，四周留白比例現在跟 BROWSE BY INDUSTRY／CLIENT 完全一致；②ABOUT ME 人物圖片改成跟著右側文字欄位高度縮放、不再撐高區塊，桌機垂直置中、手機固定160px寬；③產業／內容類型／業主三個 BROWSE 區塊之間的垂直留白縮減；④內容類型卡片樣式（尺寸、圖示比例、文字層級、箭頭）對齊產業分類卡片，業主卡片淺紫色底維持不變。詳見第24節與 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。依您指示完成後推送並部署。
 - **v0.23**：新增 `supabase/full_init.sql`（`migrations/0001`～`0008`整合成一份，給空資料庫一次執行用，對應您在 Supabase SQL Editor 確認資料庫完全是空的）。四項前台視覺調整：①修正 BROWSE BY CONTENT 標題圖字體大小跟 BROWSE BY INDUSTRY 不一致的問題（圖檔本身文字填滿比例不同，已校正縮放倍率）；②ABOUT ME 簡介文字改為手機/桌機皆靠左對齊；③移除簡介下方「代表合作案例」「過往經歷」兩段列表（資料庫與後台編輯功能保留，只是前台不顯示）；④拿掉頁尾與聯絡頁的「LET'S WORK TOGETHER」標題圖片。詳見第23節與 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。依您指示完成後推送並部署。
 - **v0.22**：架構修正——解決「後台發布後仍須重新建置部署」的核心限制。前台新增 `LiveDataProvider`，在瀏覽器裡即時讀取 Supabase 最新資料並整批替換建置當下的內容；全站內部連結改用查詢字串網址（`/work/?id=`、`/works/?industry=&client=&content=`），解決 GitHub Pages 無法為後台新增內容自動產生路徑型網址的限制，舊的路徑型網址（含OG社群分享標籤）保留相容；後台刪除 `middleware.ts`，改成純靜態的瀏覽器端 SPA，登入狀態判斷只是畫面體驗，真正的安全邊界是本來就存在的 Supabase RLS 規則，後台因此可以跟前台一起部署到 GitHub Pages、不再被 CI 移除。測試中發現並修正一個設計缺陷（Supabase全面連線失敗時會誤把畫面清空，已改為逐表合併、失敗的表維持原顯示內容）與一個小bug（後台登入頁判斷式未考慮網址結尾斜線）。詳見第22節，含完整六大項需求逐條對照、GitHub Actions需要新增的環境變數、以及目前連線的 Supabase 專案資料庫層級讀不到資料表、需要您確認migration是否已套用的揭露。**只在本機開發測試，沒有推送、沒有部署。**
