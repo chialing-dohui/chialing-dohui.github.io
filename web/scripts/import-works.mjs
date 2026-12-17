@@ -75,12 +75,6 @@ function resolveCategoryKey(suggestedCategory, projectType) {
   return null; // 無法辨識就留空，由您之後在後台手動選分類，不猜測
 }
 
-function resolvePlatform(raw) {
-  const known = ["Instagram", "YouTube", "TikTok"];
-  const match = known.find((k) => raw.startsWith(k));
-  return match ?? "Other";
-}
-
 async function main() {
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
@@ -97,18 +91,44 @@ async function main() {
   }
   const categoryIdByKey = Object.fromEntries(categories.map((c) => [c.key, c.id]));
 
+  const { data: contentTypes, error: ctError } = await supabase.from("content_types").select("id, key");
+  if (ctError) {
+    console.error("❌ 讀取 content_types 失敗，請確認 0007 migration 是否已套用：", ctError.message);
+    process.exit(1);
+  }
+  const contentTypeIdByKey = Object.fromEntries(contentTypes.map((c) => [c.key, c.id]));
+
+  // 業主：確保 CSV 裡出現過的每個業主名稱在 clients 表都有一列（沒有就新增，
+  // 已存在的不覆蓋排序/Logo/首頁顯示設定），這樣匯入作品後業主管理頁立刻看得到。
+  const clientNames = [...new Set(rows.map((r) => r.client_name).filter(Boolean))];
+  for (const [i, name] of clientNames.entries()) {
+    const { data: existing } = await supabase.from("clients").select("id").eq("name", name).maybeSingle();
+    if (!existing) {
+      const { error } = await supabase.from("clients").insert({ name, sort_order: i + 1 });
+      if (error) console.error(`❌ 業主「${name}」建立失敗：`, error.message);
+    }
+  }
+
   for (const row of rows) {
     const categoryKey = resolveCategoryKey(row.suggested_category, row.project_type);
     const categoryId = categoryKey ? categoryIdByKey[categoryKey] ?? null : null;
+    const contentTypeId = row.content_type_key ? contentTypeIdByKey[row.content_type_key] ?? null : null;
 
     const payload = {
       title: row.title,
       client_name: row.client_name,
       category_id: categoryId,
+      primary_content_type_id: contentTypeId,
       project_type: row.project_type || "standard",
       // series_id 故意留空：您指示特殊企劃系列細節由後台自行補充，這裡不自動建立/連結系列
-      video_url: row.video_url,
-      platform: resolvePlatform(row.platform),
+      // Instagram／YouTube 分開存，CSV 裡沒填的欄位一律是 null（不是空字串、不是0）
+      instagram_url: row.instagram_url || null,
+      instagram_view_count: toNullableInt(row.instagram_view_count),
+      instagram_data_source: row.instagram_url ? row.data_source || "manual" : null,
+      youtube_url: row.youtube_url || null,
+      youtube_view_count: toNullableInt(row.youtube_view_count),
+      youtube_data_source: row.youtube_url ? row.data_source || "manual" : null,
+      other_url: row.other_url || null,
       cover_image_url: `/images/works/${row.cover_image_file}`,
       published_at: row.published_at || null,
       published_at_precision: row.published_at_precision === "完整日期"
@@ -118,26 +138,77 @@ async function main() {
           : row.published_at_precision === "僅年份"
             ? "year"
             : null,
-      view_count: toNullableInt(row.view_count) ?? 0,
       like_count: toNullableInt(row.like_count),
       comment_count: toNullableInt(row.comment_count),
       share_count: toNullableInt(row.share_count),
       save_count: toNullableInt(row.save_count),
       summary: row.summary,
-      data_source: row.data_source || "manual",
       // 一律先存成草稿，待您在後台確認分類／精選／系列細節後再手動發佈
       status: "draft",
       is_featured: false,
     };
 
-    const { error } = await supabase
-      .from("works")
-      .upsert(payload, { onConflict: "video_url" });
+    // 大部分作品都有 instagram_url，可以直接用它當 upsert 的判斷依據（重複執行不會重複新增）。
+    // work-04 這類典藏影片沒有 instagram_url／youtube_url，改成先查「同標題是否已存在」，
+    // 存在就更新、不存在才新增，一樣能安全重複執行這支腳本。
+    let error;
+    let workId;
+    if (payload.instagram_url) {
+      const { data, error: upsertError } = await supabase
+        .from("works")
+        .upsert(payload, { onConflict: "instagram_url" })
+        .select("id")
+        .single();
+      error = upsertError;
+      workId = data?.id;
+    } else {
+      const { data: existing } = await supabase
+        .from("works")
+        .select("id")
+        .eq("title", payload.title)
+        .maybeSingle();
+      if (existing) {
+        ({ error } = await supabase.from("works").update(payload).eq("id", existing.id));
+        workId = existing.id;
+      } else {
+        const { data, error: insertError } = await supabase.from("works").insert(payload).select("id").single();
+        error = insertError;
+        workId = data?.id;
+      }
+    }
 
     if (error) {
       console.error(`❌ [${row.work_id}] ${row.title} 匯入失敗：`, error.message);
-    } else {
-      console.log(`✅ [${row.work_id}] ${row.title} 已匯入（草稿狀態）`);
+      continue;
+    }
+
+    console.log(`✅ [${row.work_id}] ${row.title} 已匯入（草稿狀態）`);
+
+    // 次要內容標籤（例如 Cover、二創）：CSV 用「｜」分隔多個標籤
+    const tagNames = (row.secondary_tags || "")
+      .split("｜")
+      .map((t) => t.trim())
+      .filter(Boolean);
+    if (workId && tagNames.length > 0) {
+      const tagIds = [];
+      for (const name of tagNames) {
+        const { data: existingTag } = await supabase.from("tags").select("id").eq("name", name).maybeSingle();
+        if (existingTag) {
+          tagIds.push(existingTag.id);
+        } else {
+          const { data: newTag, error: tagError } = await supabase
+            .from("tags")
+            .insert({ name })
+            .select("id")
+            .single();
+          if (tagError) console.error(`❌ 標籤「${name}」建立失敗：`, tagError.message);
+          else tagIds.push(newTag.id);
+        }
+      }
+      await supabase.from("work_tags").delete().eq("work_id", workId);
+      if (tagIds.length > 0) {
+        await supabase.from("work_tags").insert(tagIds.map((tagId) => ({ work_id: workId, tag_id: tagId })));
+      }
     }
   }
 

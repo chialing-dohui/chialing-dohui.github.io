@@ -15,6 +15,12 @@ import Image from "next/image";
 const TITLE_ASSETS = {
   ranking: { src: "/images/titles/title-ranking.png", width: 1814, height: 173, text: "REELS RANKING" },
   industry: { src: "/images/titles/title-industry.png", width: 2518, height: 173, text: "BROWSE BY INDUSTRY" },
+  // title-content.png 的文字在圖片裡填得比其他標題滿（邊緣留白比較少），
+  // 如果直接用「圖片整體高度」跟其他標題做同一個縮放倍率，文字本身會顯得比
+  // BROWSE BY INDUSTRY 明顯大一號。scaleHeight 是量測過實際文字筆畫高度後，
+  // 反推出「如果比照其他標題同樣留白比例，這張圖該有的高度」，只用於下面的
+  // 縮放計算，不影響 <Image> 本身的實際寬高比例。
+  content: { src: "/images/titles/title-content.png", width: 3099, height: 361, scaleHeight: 154, text: "BROWSE BY CONTENT" },
   client: { src: "/images/titles/title-client.png", width: 2177, height: 173, text: "BROWSE BY CLIENT" },
   works: { src: "/images/titles/title-works.png", width: 1327, height: 173, text: "ALL WORKS" },
   latest: { src: "/images/titles/title-latest.png", width: 1698, height: 173, text: "LATEST WORKS" },
@@ -43,8 +49,9 @@ export function SectionTitle({
   priority?: boolean;
 }) {
   const asset = TITLE_ASSETS[titleKey];
-  const mobileH = Math.round((asset.height / BASE_NATURAL_HEIGHT) * CAP_HEIGHT_MOBILE);
-  const desktopH = Math.round((asset.height / BASE_NATURAL_HEIGHT) * CAP_HEIGHT_DESKTOP);
+  const scaleHeight = "scaleHeight" in asset ? asset.scaleHeight : asset.height;
+  const mobileH = Math.round((scaleHeight / BASE_NATURAL_HEIGHT) * CAP_HEIGHT_MOBILE);
+  const desktopH = Math.round((scaleHeight / BASE_NATURAL_HEIGHT) * CAP_HEIGHT_DESKTOP);
 
   return (
     <Tag className={className}>

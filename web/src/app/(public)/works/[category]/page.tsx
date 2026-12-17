@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/ui/empty-state";
-import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
-import { WorkCard } from "@/components/works/work-card";
-import { getCategories, getCategoryByKey, getWorksByCategory } from "@/lib/works-data";
-import { WORK_GRID_CLASS } from "@/lib/ui-constants";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
+import { WorksBrowser } from "@/components/works/works-browser";
+import { getCategories, getCategoryByKey } from "@/lib/works-data";
 
 export async function generateStaticParams() {
   const { categories } = await getCategories();
@@ -33,31 +32,27 @@ export async function generateMetadata({
   };
 }
 
-/** 產業分類頁——與 ALL WORKS 共用同一套復古視窗視覺系統，不退化成純文字頁面。 */
+/**
+ * 產業分類頁——與 ALL WORKS 共用同一套 WorksBrowser（真正可交叉篩選、讀取即時資料），
+ * 進來時預先選好這個產業，使用者仍可以再疊加內容類型／業主／關鍵字等條件。
+ * 四大產業分類固定不太會新增，所以維持用路徑（而非只靠查詢參數）產生這幾個頁面。
+ */
 export default async function CategoryPage({
   params,
 }: {
   params: Promise<{ category: string }>;
 }) {
   const { category: categoryKey } = await params;
-  const { category, source } = await getCategoryByKey(categoryKey);
+  const { category } = await getCategoryByKey(categoryKey);
 
   if (!category) notFound();
-
-  const works = await getWorksByCategory(category, source);
 
   return (
     <div className="px-4 py-8 sm:px-8 sm:py-10">
       <RetroRankingWindow titleText={`${CATEGORY_ICON[category.key] ?? "✨"} ${category.display_name_full}`} titleAs="h1">
-        {works.length === 0 ? (
-          <EmptyState>這個分類目前還沒有已發佈的作品。</EmptyState>
-        ) : (
-          <div className={WORK_GRID_CLASS}>
-            {works.map((work) => (
-              <WorkCard key={work.id} work={work} category={category} />
-            ))}
-          </div>
-        )}
+        <Suspense>
+          <WorksBrowser initialCategoryKey={category.key} />
+        </Suspense>
       </RetroRankingWindow>
     </div>
   );

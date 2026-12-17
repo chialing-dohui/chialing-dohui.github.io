@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { EmptyState } from "@/components/ui/empty-state";
 import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
-import { WorkCard } from "@/components/works/work-card";
-import { getCategories, getClients, getWorksByClient } from "@/lib/works-data";
-import { WORK_GRID_CLASS } from "@/lib/ui-constants";
-import type { Category } from "@/types/database";
+import { WorksBrowser } from "@/components/works/works-browser";
+import { getClients, getWorksByClient } from "@/lib/works-data";
 
 export async function generateStaticParams() {
   const { clients } = await getClients();
@@ -27,7 +25,12 @@ export async function generateMetadata({
 
 /**
  * 業主作品頁——「BROWSE BY CLIENT」索引卡片點擊後的目的地，與分類頁／作品總覽
- * 共用同一套復古視窗視覺系統，不退化成純文字頁面。
+ * 共用同一套 WorksBrowser（真正可交叉篩選、讀取即時資料），進來時預先選好這個
+ * 業主，使用者仍可以再疊加產業／內容類型／關鍵字等條件。
+ *
+ * 這裡的 notFound() 判斷用的是「建置當下」的資料，只影響這個路徑型網址本身
+ * 存不存在；後台新增的業主，一律也能透過 /works/?client=業主名稱 這個一定
+ * 存在的靜態頁面＋網址參數瀏覽，不受建置時間點影響（見 PROJECT_PLAN.md 架構說明）。
  */
 export default async function ClientWorksPage({
   params,
@@ -35,29 +38,16 @@ export default async function ClientWorksPage({
   params: Promise<{ client: string }>;
 }) {
   const clientName = decodeURIComponent((await params).client);
-  const [{ works }, { categories }] = await Promise.all([getWorksByClient(clientName), getCategories()]);
+  const { works: clientWorks } = await getWorksByClient(clientName);
 
-  if (works.length === 0) notFound();
-
-  const categoryById = new Map(categories.map((c: Category) => [c.id, c]));
+  if (clientWorks.length === 0) notFound();
 
   return (
     <div className="px-4 py-8 sm:px-8 sm:py-10">
       <RetroRankingWindow titleText={`CLIENT · ${clientName}`} titleAs="h1">
-        <p className="mb-4 font-mono text-xs text-deep-blue/50">{works.length} 支合作作品</p>
-        {works.length === 0 ? (
-          <EmptyState>這個業主目前還沒有已發佈的作品。</EmptyState>
-        ) : (
-          <div className={WORK_GRID_CLASS}>
-            {works.map((work) => (
-              <WorkCard
-                key={work.id}
-                work={work}
-                category={work.category_id ? categoryById.get(work.category_id) : undefined}
-              />
-            ))}
-          </div>
-        )}
+        <Suspense>
+          <WorksBrowser initialClientName={clientName} />
+        </Suspense>
       </RetroRankingWindow>
     </div>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { StampCard } from "@/components/ui/stamp-frame";
+import { categoryHref } from "@/lib/urls";
 import type { Category } from "@/types/database";
 
 const CATEGORY_ICON: Record<string, string> = {
@@ -18,7 +19,7 @@ const CATEGORY_EN: Record<string, string> = {
 
 export function CategoryCard({ category }: { category: Category }) {
   return (
-    <Link href={`/works/${category.key}`} className="block">
+    <Link href={categoryHref(category.key)} className="block">
       <StampCard className="flex items-center gap-3 p-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-deep-blue bg-ice-blue/50 text-lg">
           {CATEGORY_ICON[category.key] ?? "✨"}

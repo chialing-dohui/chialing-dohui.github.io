@@ -3,7 +3,7 @@ import Image from "next/image";
 import { EmptyState } from "@/components/ui/empty-state";
 import { WorkCard } from "@/components/works/work-card";
 import { WORK_GRID_CLASS } from "@/lib/ui-constants";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public-client";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { getLocalSeriesWorks, getPublishedSeriesList, getSeriesById } from "@/lib/works-data";
 import type { SeriesImage, Work } from "@/types/database";
@@ -40,7 +40,7 @@ export default async function SpecialProjectPage({ params }: { params: Promise<{
   let imageList: SeriesImage[] = [];
 
   if (source === "supabase") {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const [{ data: works }, { data: images }] = await Promise.all([
       supabase.from("works").select("*").eq("series_id", series.id).eq("status", "published"),
       supabase.from("series_images").select("*").eq("series_id", series.id).order("sort_order"),
@@ -51,7 +51,7 @@ export default async function SpecialProjectPage({ params }: { params: Promise<{
     workList = getLocalSeriesWorks(series.id);
     // 本機備援資料還沒有額外花絮圖片，待您之後在後台補充。
     if (isSupabaseConfigured()) {
-      const supabase = await createClient();
+      const supabase = createPublicClient();
       const { data: images } = await supabase
         .from("series_images")
         .select("*")

@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORY_TAG_CLASS, CLIENT_TAG_CLASS } from "@/lib/ui-constants";
-import type { Category, Work } from "@/types/database";
+import { CATEGORY_TAG_CLASS, CLIENT_TAG_CLASS, CONTENT_TAG_CLASS } from "@/lib/ui-constants";
+import { primaryViewCount } from "@/lib/view-count";
+import { categoryHref, clientHref, contentTypeHref, workHref } from "@/lib/urls";
+import type { Category, ContentType, Work } from "@/types/database";
 
 function formatViewCount(n: number): string {
   if (n >= 10_000) return `${(n / 10_000).toFixed(1)}萬`;
@@ -28,16 +30,19 @@ export function WorkCard({
   work,
   rank,
   category,
+  contentType,
 }: {
   work: Work;
   rank?: number;
   category?: Category;
+  contentType?: ContentType;
 }) {
   const publishedDate = formatPublishedDate(work.published_at, work.published_at_precision);
+  const viewCount = primaryViewCount(work);
 
   return (
     <div>
-      <Link href={`/work/${work.id}`} className="group block">
+      <Link href={workHref(work.id)} className="group block">
         <div className="relative aspect-[9/16] w-full overflow-hidden rounded-lg border-2 border-deep-blue bg-gradient-to-br from-ice-blue to-white">
           {work.cover_image_url ? (
             <Image
@@ -63,12 +68,14 @@ export function WorkCard({
               #{rank}
             </span>
           )}
-          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full border border-deep-blue/40 bg-white/95 px-2 py-0.5 font-mono text-[10px] font-bold text-deep-blue">
-            <span aria-hidden="true" className="text-[8px]">
-              ▶
+          {viewCount !== null && (
+            <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full border border-deep-blue/40 bg-white/95 px-2 py-0.5 font-mono text-[10px] font-bold text-deep-blue">
+              <span aria-hidden="true" className="text-[8px]">
+                ▶
+              </span>
+              {formatViewCount(viewCount)}
             </span>
-            {formatViewCount(work.view_count)}
-          </span>
+          )}
         </div>
         {publishedDate && (
           <p className="mt-1.5 font-mono text-[11px] font-medium text-deep-blue/60">{publishedDate}</p>
@@ -78,7 +85,7 @@ export function WorkCard({
       <div className="mt-1 flex flex-wrap gap-1">
         {category && (
           <Link
-            href={`/works/${category.key}`}
+            href={categoryHref(category.key)}
             className={`rounded-full px-2 py-0.5 text-[11px] font-medium transition hover:opacity-80 ${CATEGORY_TAG_CLASS}`}
           >
             {category.display_name_full}
@@ -86,10 +93,18 @@ export function WorkCard({
         )}
         {work.client_name && (
           <Link
-            href={`/works/client/${encodeURIComponent(work.client_name)}`}
+            href={clientHref(work.client_name)}
             className={`rounded-full px-2 py-0.5 text-[11px] font-medium transition hover:opacity-80 ${CLIENT_TAG_CLASS}`}
           >
             {work.client_name}
+          </Link>
+        )}
+        {contentType && (
+          <Link
+            href={contentTypeHref(contentType.key)}
+            className={`rounded-full px-2 py-0.5 text-[11px] font-medium transition hover:opacity-80 ${CONTENT_TAG_CLASS}`}
+          >
+            {contentType.name_zh}
           </Link>
         )}
       </div>

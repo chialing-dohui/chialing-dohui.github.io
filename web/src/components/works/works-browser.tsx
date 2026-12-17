@@ -1,33 +1,70 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { EmptyState } from "@/components/ui/empty-state";
 import { WorkCard } from "@/components/works/work-card";
 import { WORK_GRID_CLASS } from "@/lib/ui-constants";
-import type { Category, Work } from "@/types/database";
+import { primaryViewCount } from "@/lib/view-count";
+import { useLiveData } from "@/lib/live-data-context";
 
 type SortKey = "views" | "date";
 
+const PAGE_SIZE = 24;
+
 /**
- * ALL WORKS 頁面的「復古數位檔案瀏覽視窗」互動層——搜尋、分類篩選、
- * 業主篩選、排序皆為真正可操作的網頁元件（client component），
- * 資料來自伺服器端已經抓好的真實作品清單，不是另外打 API。
+ * ALL WORKS 頁面的「復古數位檔案瀏覽視窗」互動層——搜尋、產業篩選、
+ * 內容類型篩選、業主篩選、排序皆為真正可操作的網頁元件，資料來自
+ * <LiveDataProvider> 的即時資料（見 lib/live-data-context.tsx），
+ * 後台新增/修改/下架作品後，訪客重新整理就看得到，不需要重新部署。
+ *
+ * 三套分類（產業／內容類型／業主）支援交叉篩選：不論從首頁哪一張分類卡片
+ * 點進來、或是用網址參數 ?industry=／?content=／?client=／?q=／?sort= 直接
+ * 連結進來（GitHub Pages 純靜態環境下，這是確保「新分類/新業主也能連結過來
+ * 不會404」的做法——/works/ 這個靜態檔案本來就存在，只是用參數決定要套用
+ * 哪個篩選條件），這裡都用同一份完整作品清單去篩選，進來之後還能繼續疊加
+ * 其他條件。網址參數優先於 initial*Key（path 分類頁傳進來的預設值）。
  */
 export function WorksBrowser({
-  works,
-  categories,
-  clientNames,
+  initialCategoryKey = "all",
+  initialContentTypeKey = "all",
+  initialClientName = "all",
 }: {
-  works: Work[];
-  categories: Category[];
-  clientNames: string[];
+  initialCategoryKey?: string;
+  initialContentTypeKey?: string;
+  initialClientName?: string;
 }) {
-  const [search, setSearch] = useState("");
-  const [categoryKey, setCategoryKey] = useState("all");
-  const [clientName, setClientName] = useState("all");
-  const [sort, setSort] = useState<SortKey>("views");
+  const { bundle } = useLiveData();
+  const { works, categories, contentTypes, clients } = bundle;
+  const clientNames = useMemo(() => clients.map((c) => c.name), [clients]);
+
+  const searchParams = useSearchParams();
+  const paramCategory = searchParams.get("industry");
+  const paramContent = searchParams.get("content");
+  const paramClient = searchParams.get("client");
+  const paramQuery = searchParams.get("q");
+  const paramSort = searchParams.get("sort");
+
+  const [search, setSearch] = useState(paramQuery ?? "");
+  const [categoryKey, setCategoryKey] = useState(paramCategory ?? initialCategoryKey);
+  const [contentTypeKey, setContentTypeKey] = useState(paramContent ?? initialContentTypeKey);
+  const [clientName, setClientName] = useState(paramClient ?? initialClientName);
+  const [sort, setSort] = useState<SortKey>(paramSort === "date" ? "date" : "views");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+  const contentTypeById = useMemo(() => new Map(contentTypes.map((c) => [c.id, c])), [contentTypes]);
+
+  const hasActiveFilters =
+    search.trim() !== "" || categoryKey !== "all" || contentTypeKey !== "all" || clientName !== "all";
+
+  const clearFilters = () => {
+    setSearch("");
+    setCategoryKey("all");
+    setContentTypeKey("all");
+    setClientName("all");
+    setVisibleCount(PAGE_SIZE);
+  };
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -37,16 +74,27 @@ export function WorksBrowser({
         const cat = w.category_id ? categoryById.get(w.category_id) : undefined;
         if (cat?.key !== categoryKey) return false;
       }
+      if (contentTypeKey !== "all") {
+        const ct = w.primary_content_type_id ? contentTypeById.get(w.primary_content_type_id) : undefined;
+        if (ct?.key !== contentTypeKey) return false;
+      }
       if (clientName !== "all" && w.client_name !== clientName) return false;
       return true;
     });
     list = [...list].sort((a, b) =>
       sort === "views"
-        ? b.view_count - a.view_count
+        ? (primaryViewCount(b) ?? 0) - (primaryViewCount(a) ?? 0)
         : new Date(b.published_at ?? 0).getTime() - new Date(a.published_at ?? 0).getTime()
     );
     return list;
-  }, [works, search, categoryKey, clientName, sort, categoryById]);
+  }, [works, search, categoryKey, contentTypeKey, clientName, sort, categoryById, contentTypeById]);
+
+  // 篩選或排序條件一變，分頁重新從第一批開始顯示
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [search, categoryKey, contentTypeKey, clientName, sort]);
+
+  const visibleWorks = filtered.slice(0, visibleCount);
 
   return (
     <div>
@@ -65,10 +113,22 @@ export function WorksBrowser({
           onChange={(e) => setCategoryKey(e.target.value)}
           className="border-2 border-deep-blue/40 bg-white px-2 py-1.5 text-deep-blue outline-none focus:border-deep-blue"
         >
-          <option value="all">全部分類</option>
+          <option value="all">全部產業</option>
           {categories.map((c) => (
             <option key={c.id} value={c.key}>
               {c.display_name_full}
+            </option>
+          ))}
+        </select>
+        <select
+          value={contentTypeKey}
+          onChange={(e) => setContentTypeKey(e.target.value)}
+          className="border-2 border-deep-blue/40 bg-white px-2 py-1.5 text-deep-blue outline-none focus:border-deep-blue"
+        >
+          <option value="all">全部內容類型</option>
+          {contentTypes.map((c) => (
+            <option key={c.id} value={c.key}>
+              {c.name_zh}
             </option>
           ))}
         </select>
@@ -100,22 +160,47 @@ export function WorksBrowser({
             依發布日期
           </button>
         </div>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="rounded-sm border-2 border-deep-blue/40 px-2 py-1 text-deep-blue/60 transition hover:border-deep-blue hover:text-deep-blue"
+          >
+            ✕ 清除篩選
+          </button>
+        )}
         <span className="ml-auto whitespace-nowrap text-deep-blue/50">{filtered.length} 筆結果</span>
       </div>
 
       {filtered.length === 0 ? (
         <EmptyState>找不到符合條件的作品。</EmptyState>
       ) : (
-        <div className={WORK_GRID_CLASS}>
-          {filtered.map((work, i) => (
-            <WorkCard
-              key={work.id}
-              work={work}
-              rank={sort === "views" ? i + 1 : undefined}
-              category={work.category_id ? categoryById.get(work.category_id) : undefined}
-            />
-          ))}
-        </div>
+        <>
+          <div className={WORK_GRID_CLASS}>
+            {visibleWorks.map((work, i) => (
+              <WorkCard
+                key={work.id}
+                work={work}
+                rank={sort === "views" ? i + 1 : undefined}
+                category={work.category_id ? categoryById.get(work.category_id) : undefined}
+                contentType={
+                  work.primary_content_type_id ? contentTypeById.get(work.primary_content_type_id) : undefined
+                }
+              />
+            ))}
+          </div>
+          {visibleCount < filtered.length && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                className="rounded-full border-2 border-deep-blue px-6 py-2 text-sm font-bold text-deep-blue transition hover:bg-ice-blue/40"
+              >
+                載入更多（{filtered.length - visibleCount} 支）
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

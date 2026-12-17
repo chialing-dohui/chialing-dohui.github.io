@@ -57,8 +57,22 @@ create table if not exists works (
 
   summary text,                             -- 簡短摘要（現有網站那種1-2句話描述）
 
-  video_url text not null unique, -- 讓匯入腳本可以用 video_url 當作重複匯入時的判斷依據（upsert）
-  platform text not null default 'Instagram' check (platform in ('Instagram', 'YouTube', 'TikTok', 'Other')),
+  -- 影片連結與數據（PROJECT_PLAN.md Phase 4）：Instagram／YouTube 各自獨立存一組網址＋數據，
+  -- 不合併計算、不互相覆蓋。排行榜只依 instagram_view_count 排序。
+  -- 允許只有其中一個平台、兩個都有，或兩個都沒有（例如典藏影片改放 other_url）。
+  instagram_url text unique,
+  instagram_view_count bigint,              -- null＝完全沒有這個平台的數據，不可用 0 冒充「已確認為0」
+  instagram_data_source text check (instagram_data_source in ('manual', 'api_auto')),
+  instagram_last_synced_at timestamptz,     -- 只有 API 同步成功時才更新；同步失敗要保留上一次成功的值與時間
+
+  youtube_url text unique,
+  youtube_view_count bigint,
+  youtube_data_source text check (youtube_data_source in ('manual', 'api_auto')),
+  youtube_last_synced_at timestamptz,
+
+  -- 不屬於 Instagram／YouTube 的其他連結（例如典藏影片只有 Google Drive 分享連結），
+  -- 純粹提供「前往觀看」用，不參與任何排行榜或數據統計。
+  other_url text,
 
   cover_image_url text,
 
@@ -77,15 +91,12 @@ create table if not exists works (
   -- 客戶名稱：v0.4 決定一律直接公開顯示，不設計隱藏/開關欄位
   client_name text,
 
-  -- 數據（「目前最新值」，歷史快照另外存在 work_metrics_history）
-  view_count bigint not null default 0,
+  -- 按讚／留言／分享／收藏目前不分平台（只有觀看數需要依需求分開 IG／YouTube），
+  -- 現有8支作品大多未知，先允許 NULL，不可用 0 冒充「已確認為0」
   like_count bigint,
-  comment_count bigint,                     -- 現有8支作品皆未知，先允許 NULL，不可用 0 冒充「已確認為0」
+  comment_count bigint,
   share_count bigint,
   save_count bigint,
-
-  data_source text not null default 'manual' check (data_source in ('manual', 'api_auto')),
-  last_synced_at timestamptz,
 
   display_order int not null default 0,
 
@@ -96,7 +107,7 @@ create table if not exists works (
 create index if not exists idx_works_category on works(category_id);
 create index if not exists idx_works_series on works(series_id);
 create index if not exists idx_works_status on works(status);
-create index if not exists idx_works_view_count on works(view_count desc);
+create index if not exists idx_works_instagram_view_count on works(instagram_view_count desc);
 create index if not exists idx_works_published_at on works(published_at desc);
 
 -- ----------------------------------------------------------------------------
@@ -140,10 +151,12 @@ create index if not exists idx_series_images_series on series_images(series_id);
 
 -- ----------------------------------------------------------------------------
 -- 8. work_metrics_history：數據歷史快照（用於排行榜近7/30/90天篩選）
+-- 每筆快照標記屬於哪個平台（instagram／youtube），因為兩個平台數據不合併計算。
 -- ----------------------------------------------------------------------------
 create table if not exists work_metrics_history (
   id uuid primary key default gen_random_uuid(),
   work_id uuid not null references works(id) on delete cascade,
+  platform text not null check (platform in ('instagram', 'youtube')),
   recorded_at timestamptz not null default now(),
   view_count bigint,
   like_count bigint,
@@ -153,7 +166,8 @@ create table if not exists work_metrics_history (
   data_source text not null default 'manual' check (data_source in ('manual', 'api_auto'))
 );
 
-create index if not exists idx_metrics_history_work_time on work_metrics_history(work_id, recorded_at desc);
+create index if not exists idx_metrics_history_work_platform_time
+  on work_metrics_history(work_id, platform, recorded_at desc);
 
 -- ----------------------------------------------------------------------------
 -- updated_at 自動更新 trigger（works / project_series 共用）

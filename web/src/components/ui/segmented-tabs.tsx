@@ -14,8 +14,9 @@ export type RankingRange = (typeof RANGES)[number]["key"];
 /**
  * 排行榜時間區間切換 UI。
  *
- * 目前「總瀏覽數」是唯一已串接真實資料的區間（直接使用 works.view_count）；
- * 7/30/90天區間需要 work_metrics_history 累積足夠的歷史快照後才能計算差值，
+ * 目前「總瀏覽數」是唯一已串接真實資料的區間（直接使用 works.instagram_view_count，
+ * 排行榜固定依 Instagram 數據排序）；7/30/90天區間需要 work_metrics_history
+ * 累積足夠的歷史快照後才能計算差值，
  * 這裡先做好可切換的介面，選到尚未就緒的區間時用提示文字說明，而不是悄悄
  * 顯示同一份資料造成誤解。
  */

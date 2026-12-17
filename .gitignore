@@ -1,6 +1,9 @@
 # macOS
 .DS_Store
 
+# Supabase CLI local cache
+supabase/.temp
+
 # Node / Next.js (web/)
 web/node_modules
 web/.next

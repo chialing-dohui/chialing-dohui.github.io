@@ -13,5 +13,9 @@ export const WORK_GRID_CLASS =
 /** 業主索引卡片網格：手機2／桌機4～5。 */
 export const CLIENT_GRID_CLASS = "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
 
-export const CATEGORY_TAG_CLASS = "bg-[#DCE7FA] text-[#202D73]";
-export const CLIENT_TAG_CLASS = "bg-[#EDE3F6] text-[#62418A]";
+/** 內容類型索引卡片網格：手機2欄／桌機緊湊4欄（7個類型最多2列）。 */
+export const CONTENT_TYPE_GRID_CLASS = "grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4";
+
+export const CATEGORY_TAG_CLASS = "bg-[#DCE7FA] text-[#202D73]"; // 藍色：產業分類
+export const CLIENT_TAG_CLASS = "bg-[#EDE3F6] text-[#62418A]"; // 紫色：合作業主
+export const CONTENT_TAG_CLASS = "bg-[#FBE7D2] text-[#8A4B0F]"; // 淺橘色：內容類型

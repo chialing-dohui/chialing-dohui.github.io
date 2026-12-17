@@ -1,25 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { RetroWindow } from "@/components/ui/retro-window";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
-import { getAllWorks, getWorkById } from "@/lib/works-data";
-import { buildWorkVideoJsonLd } from "@/lib/seo";
-import type { WorkOutcome } from "@/types/database";
 import { notFound } from "next/navigation";
+import { WorkDetailView } from "@/components/works/work-detail-view";
+import { buildWorkVideoJsonLd } from "@/lib/seo";
+import { getAllWorks, getWorkById } from "@/lib/works-data";
 
 export async function generateStaticParams() {
   const { works } = await getAllWorks();
   return works.map((w) => ({ id: w.id }));
 }
-
-const OUTCOME_LABELS: Record<string, string> = {
-  project_goal: "專案目標",
-  creative_strategy: "創意策略",
-  my_role: "我的負責工作",
-  actual_result: "實際成效",
-  highlight: "特殊亮點",
-};
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -33,64 +21,29 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
+/**
+ * 建置當下已知的作品——保留這個路徑型網址（舊連結相容、有真正的 OG 標籤方便
+ * 社群分享），實際畫面內容交給 <WorkDetailView>（Client Component，讀取即時
+ * 資料，見 lib/live-data-context.tsx）。如果這支作品之後被下架，WorkDetailView
+ * 偵測到即時資料裡已經沒有這筆之後，會自動顯示「已下架」提示，不會停留在
+ * 建置當下的舊內容。
+ *
+ * 後台新增的「新」作品（建置之後才發布）沒有對應的路徑型網址，請改用
+ * /work/?id=作品ID 這個一定存在的靜態頁面分享——見 /work/page.tsx。
+ */
 export default async function WorkDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-
   const work = await getWorkById(id);
   if (!work) notFound();
 
-  // 專案成果條列目前只有 Supabase 後台能編輯，本機備援資料沒有這份細節。
-  let outcomeList: WorkOutcome[] = [];
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const { data } = await supabase.from("work_outcomes").select("*").eq("work_id", id).order("sort_order");
-    outcomeList = (data ?? []) as WorkOutcome[];
-  }
-
   return (
-    <div className="mx-auto max-w-3xl space-y-8 px-5 py-10 sm:px-8">
-      {work.cover_image_url && (
-        <div className="relative mx-auto aspect-[9/16] w-full max-w-xs overflow-hidden rounded-lg border-2 border-deep-blue">
-          <Image src={work.cover_image_url} alt={work.title} fill className="object-cover" />
-        </div>
-      )}
-
-      <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-black text-deep-blue sm:text-3xl">{work.title}</h1>
-        <p className="font-mono text-sm text-deep-blue/60">
-          {work.client_name} · {work.view_count.toLocaleString()} 次瀏覽
-        </p>
-        {work.summary && <p className="mx-auto max-w-xl text-sm text-deep-blue/80">{work.summary}</p>}
-        <a
-          href={work.video_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block rounded-full border-2 border-deep-blue bg-deep-blue px-5 py-2 text-sm font-bold text-white transition hover:opacity-90"
-        >
-          前往觀看原片 →
-        </a>
-      </div>
-
-      {outcomeList.length > 0 && (
-        <RetroWindow title="project_outcome.log">
-          <div className="space-y-4">
-            {outcomeList.map((o) => (
-              <div key={o.id}>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-deep-blue/60">
-                  {OUTCOME_LABELS[o.category] ?? o.category}
-                </p>
-                <p className="text-sm text-deep-blue/80">{o.content}</p>
-              </div>
-            ))}
-          </div>
-        </RetroWindow>
-      )}
-
+    <>
+      <WorkDetailView id={id} />
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildWorkVideoJsonLd(work)) }}
       />
-    </div>
+    </>
   );
 }

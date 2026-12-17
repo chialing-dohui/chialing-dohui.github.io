@@ -137,3 +137,77 @@
 - **驗證**：一般模式與 `STATIC_EXPORT=true` 靜態匯出模式皆已重新 build／lint 確認通過；瀏覽器實際確認6個圖示網址皆200、圖示內容正確清楚、分頁標題正確，console無錯誤。
 - **已知限制**：此 Mac 未安裝 Xcode，無法用 iOS 模擬器實測 Mobile Safari 分頁圖示，改以確認圖示設定完全符合各瀏覽器標準讀取方式替代；若使用者實機看到舊圖示，通常是瀏覽器自身的圖示快取，需要清除瀏覽器快取或重新加入書籤。
 - **Git**：本輪異動已本機 commit，依您本輪指示（「完成測試後推送」）推送至 `chialing-dohui/chialing-dohui.github.io` 並正式部署上線。
+
+## 2026-12-17 — Phase 4 第一階段：Supabase 資料庫連線準備（第十輪）
+
+> 您已申請 Supabase 帳號，正式指示進入 Phase 4，要求「先處理 Supabase 資料庫連線及管理者權限，再建立可操作的 CMS 後台，每個階段完成後讓我驗收」。詳見 [PROJECT_PLAN.md 第17節](PROJECT_PLAN.md)。
+
+- 重新設計 `works` 表：把單一的 `video_url`／`platform`／`view_count` 改成 Instagram／YouTube 各自獨立的網址＋瀏覽數＋數據來源＋同步時間（不合併計算），新增 `other_url` 給典藏影片等其他連結；排行榜固定依 `instagram_view_count` 排序。`work_metrics_history` 新增 `platform` 欄位。
+- 新增 `supabase/migrations/0004_storage_setup.sql`：建立 `media` Storage 儲存桶（公開讀取、僅登入管理者可寫入），給後台上傳作品封面用。
+- 同步更新：`types/database.ts`、本機8支作品備援資料、`work-card.tsx`（瀏覽數角標）、`work/[id]/page.tsx`（依平台分別顯示「前往觀看」按鈕與瀏覽數）、排行榜／全部作品／分類頁排序邏輯、CSV匯入範本與腳本。
+- **一項需要您確認的判斷**：work-04《麻克與林送夫》原本標記「YouTube」但連結其實是 Google Drive（CSV裡早已標註「待確認」，非本輪新發現）。這次解讀為「典藏影片，無公開社群連結」：連結改放 `other_url`，原本101萬瀏覽數視為手動輸入的 Instagram 欄位數據，讓它能繼續留在排行榜第2名。**如果這支影片其實有真正的IG/YouTube版本，請告訴我正確連結。**
+- **驗證**：`tsc --noEmit`／`npm run build`／`npm run lint` 皆通過；一般模式與 `STATIC_EXPORT=true` 皆重新驗證；瀏覽器實際確認首頁排行榜數字與排序跟改版前完全一致、work-04與work-08兩種情境的詳情頁按鈕/瀏覽數顯示正確、console無錯誤、後台登入頁在未連接時正常顯示提示。
+- **接下來需要您親自操作**（我沒有您的 Supabase 帳號登入權限）：依 `supabase/README.md` 步驟一～四——確認/建立 Project、取得連線金鑰貼進 `web/.env.local`、依序執行4份migration、建立管理者帳號。完成後請告訴我，我會協助實際測試登入與資料庫讀寫。
+- **Git**：本輪只調整程式碼與SQL設計圖（資料庫結構尚未實際連線），**尚未推送**，待您確認本機測試結果後再討論是否推送。
+
+## 2026-12-17 — ABOUT ME／關於我頁面改版＋個人品牌管理後台（第十一輪）
+
+> 您提供虛擬人物圖片與正式個人簡介文案，要求改版首頁 ABOUT ME 區塊與獨立「關於我」頁面，並在後台建立「個人品牌管理」完整CRUD功能。詳見 [PROJECT_PLAN.md 第18節](PROJECT_PLAN.md)。
+
+- 圖片 `design-reference/avatar-pluszero.webp`（實際是PNG）位元組對位複製到 `web/public/images/avatar-pluszero.png`，未重新生成/裁切/拉伸。
+- 新增 `supabase/migrations/0005_profile_schema.sql`：`site_profile`／`profile_cases`／`profile_experience` 三張表，套用時直接寫入您的正式文案為已發布資料。
+- 新增共用元件 `about-me-section.tsx`：首頁與 `/about` 頁共用，電腦版圖文左右25/75、手機版上下置中；代表合作案例自動比對既有業主頁決定是否可點擊（夜市王、大嘻哈時代2可點擊；苗博雅、誰先愛上他的目前無對應作品頁，顯示一般標籤）。
+- 新增後台 `/admin/profile`：真正可操作的CRUD（姓名/定位/簡介多段文字/職務與超連結/代表案例排序/過往經歷排序/圖片上傳到Supabase Storage/草稿發布/即時預覽），不是假介面。
+- 資料層 `getAboutProfile()` 有完整的連線失敗備援：Supabase未連接或讀取出錯都會安全退回本機備援文案，不會造成首頁空白。
+- **驗證**：`tsc`／`build`／`lint` 皆通過，`STATIC_EXPORT=true` 重新驗證；瀏覽器實測1440px／768px／390px三種寬度，圖文排版、超連結、業主標籤皆正確，console無錯誤；後台編輯介面因Supabase尚未連線（見第17節待辦），改用暫時本機頁面驗證表單互動皆正常後已刪除該暫時頁面。
+- **Git**：**尚未推送**，待您確認附上的桌機/平板/手機截圖與後台畫面無誤後再部署正式網站；屆時會與第17節的Supabase資料庫結構一起處理連線。
+
+## 2026-12-17 — Supabase 專案連線啟動（第十二輪）
+
+> 您完成 Supabase 免費專案申請（`chialing-portfolio-tokyo`，Tokyo），並提供 Project URL 與 Publishable Key，要求開始正式連線、補齊資料庫結構、提供可執行SQL、引導建立管理者帳號、匯入作品資料，並開始後台CMS開發。詳見 [PROJECT_PLAN.md 第19節](PROJECT_PLAN.md)。
+
+- `web/.env.local` 已設定好 URL 與 Publishable Key（已用 `git check-ignore` 確認不會被git追蹤）；secret key 留給您自己貼入，不經過對話。
+- 新增 `supabase/migrations/0006_site_settings.sql`：補上課程公告、聯絡資訊的資料庫結構，套用後直接帶入目前網站上的真實內容。
+- 確認作品管理／觀看數據／業主管理／產業分類／個人品牌管理／課程公告／聯絡資訊，六大類內容都已經有對應的資料表（業主沿用「從作品 client_name 自動彙整」的既有設計，不另建表）。
+- 改寫 `supabase/README.md` 為可直接照做的最終步驟版本。
+- **Git**：**依您指示暫不推送、暫不部署**（含先前v0.18的ABOUT ME改版）。
+- **接下來需要您親自操作**：`supabase/README.md` 步驟二（貼secret key）～步驟五（套用6份migration、建立管理者帳號、執行匯入腳本）。完成後請告訴我結果，我會開始建置並實測後台 Works 完整CRUD功能。
+
+## 2026-12-17 — 三套獨立分類系統＋前台瀏覽／觀看數細節全面優化（第十三、十四輪）
+
+> 您接連提出兩輪大改版需求：(1) 新增「依內容類型瀏覽」7大分類、三套分類系統彼此獨立、作品卡片統一三色標籤、全部作品頁交叉篩選、後台新增內容類型管理；(2) Hero增加6個服務標籤、業主卡片支援Logo、觀看數需分平台顯示並標示更新時間與典藏狀態、首頁展示數量可從後台調整、合作洽詢區塊優化。詳見 [PROJECT_PLAN.md 第20、21節](PROJECT_PLAN.md)。
+
+- 新增 `supabase/migrations/0007_content_types.sql`（內容類型表＋7大類種子資料＋重新啟用既有的 `tags`/`work_tags` 次要標籤機制）與 `0008_clients_and_settings.sql`（業主Logo/排序/首頁顯示表＋`site_settings`新增首頁展示數量／合作洽詢文案欄位），皆為增量migration，不影響已套用的 `0001`～`0006`。
+- 既有8支作品依您提供的對照表套用暫定內容類型分類（可在後台調整，原有產業/業主/網址/觀看數/成果描述皆未更動）；《麻克與林送夫》依您本輪確認改為Instagram與YouTube皆已典藏、沿用Google Drive備份連結。
+- 前台新增「BROWSE BY CONTENT」首頁區塊、`/works/content/[內容類型]` 篩選頁、全部作品頁內容類型篩選＋清除篩選、Hero服務標籤（連結到對應篩選頁）、業主Logo卡片、作品詳情頁三色標籤與各平台觀看數更新時間、合作洽詢頁合作標籤與明顯Email按鈕、全部作品頁「載入更多」。
+- 後台新增三個新管理頁：`/admin/content-types`（內容類型管理）、`/admin/clients`（業主管理，含Logo上傳）、`/admin/settings`（公告／展示數量／合作洽詢文案統一管理）。
+- 更新 `web/scripts/import-works.mjs` 與匯入範本CSV：自動解析內容類型、寫入次要標籤、並把業主名稱自動補進 `clients` 表，匯入後後台業主管理即可直接看到並編輯。
+- **發現並修正真實程式錯誤**：`.env.local` 填入真實Supabase連線資訊後，部分頁面在建置時用了依賴cookie的查詢方式而噴錯；已改用不依賴cookie的公開唯讀連線方式解決，後台頁面不受影響；另修正 `getWorkTags()` 查詢失敗時忘記退回本機備援資料的漏洞。
+- **驗證**：`tsc`／`build`／`lint` 皆通過；`STATIC_EXPORT=true` 靜態匯出模式重新驗證，確認新頁面不會404；瀏覽器實測桌機1280px／手機390px寬度下首頁全區塊、全部作品頁交叉篩選、作品詳情頁、合作洽詢頁，以及三個新後台頁面（暫用本機假資料驗證表單互動後即刪除暫時頁面）皆正常運作。
+- **⚠️ 重要說明（更正先前講法）**：正式網站是GitHub Pages純靜態網站，後台按「發布」只會存進Supabase，不會讓正式網站立刻更新，仍需要重新建置＋部署一次才會生效。這跟先前「個人品牌管理」階段「不需要重新部署」的說法有出入，已在 [PROJECT_PLAN.md 第21.7節](PROJECT_PLAN.md) 詳細更正說明，待您確認可接受「後台編輯確認後、再統一重新部署」的運作方式。
+- **Git**：**尚未推送、尚未部署**，待您確認本回合附上的桌機/手機截圖、後台畫面、第21.7節的架構說明後，再依指示處理推送與正式網站部署。
+
+## 2026-12-17 — 架構修正：前台即時讀取 Supabase＋後台改成靜態SPA（第十五輪）
+
+> 您看完第21.7節「後台發布後仍須重新建置部署」的限制說明後，明確表示不符合您建立CMS的核心目標，並提出六大項具體要求：保留現有網站／前台改為即時讀取／解決新作品路由限制／資料安全（並要求說明如何在靜態環境下不靠middleware落實管理者權限）／效能與容錯／實際驗收九項測試。詳見 [PROJECT_PLAN.md 第22節](PROJECT_PLAN.md)。
+
+- 新增 `web/src/lib/live-bundle.ts`（向 Supabase 查9張表，每張表各自獨立try/catch）與 `live-data-context.tsx`（`LiveDataProvider`），接到 `(public)/layout.tsx`：進站先顯示建置當下資料，瀏覽器載入完成後立刻要一次最新資料整批替換，之後每次分頁重新可見且超過15秒冷卻時間就再讀一次。
+- 新增 `web/src/lib/urls.ts` 統一產生查詢字串網址（`/work/?id=`、`/works/?industry=&client=&content=`），全站所有作品／業主／分類連結改用這套網址，解決GitHub Pages無法為後台新增內容自動產生路徑型網址的限制；原本的路徑型網址（含各自的OG社群分享標籤）保留相容。
+- 新增 `web/src/components/works/work-detail-view.tsx`（共用的作品詳情畫面，供查詢字串頁與舊路徑頁共用同一份邏輯）、`about-content.tsx`／`contact-content.tsx`（改讀即時資料）。
+- **後台架構修正**：刪除 `web/src/middleware.ts`；新增 `use-admin-session.ts`（瀏覽器端用 Supabase Auth 判斷登入狀態，純粹是畫面體驗，不是安全機制）；`admin/layout.tsx` 與全部7個後台頁面改成瀏覽器端元件，直接用登入者身分查詢 Supabase；`.github/workflows/deploy-pages.yml` 不再移除後台資料夾，改為傳入建置用的Supabase公開金鑰環境變數。真正擋住未登入訪客的是資料庫本身既有的RLS規則（與程式碼／middleware無關），這點直接回答了您要求說明的「如何在靜態部署環境下落實管理者權限」。
+- **測試中發現並修正一個設計缺陷**：原本「即時資料整批讀取失敗就整批不換」的寫法，若剛好在第一次讀取就全部失敗，會變成畫面直接清空（不符合您要求的「容錯」）；已改為逐表合併，讀取失敗的表維持原本顯示內容不變，只有真正成功的表才整批換上最新內容。
+- **測試中發現並修正一個bug**：後台「是否為登入頁」的判斷式沒有考慮到網站統一設定的網址結尾斜線，導致在實際靜態匯出環境下登入頁被誤判，造成登入頁卡在讀取畫面出不來；已修正。
+- **驗證**：`tsc --noEmit`／`npm run build`／`npm run lint` 皆通過；`STATIC_EXPORT=true` 靜態匯出重新驗證，後台這次跟著前台一起匯出成功（不再被移除）；用本機靜態伺服器模擬GitHub Pages環境，瀏覽器實測桌機1280px／手機375px寬度下首頁、作品詳情頁（含刻意捏造不存在的作品ID確認不會404）、後台登入導向、Supabase全面連線失敗時畫面維持原內容不清空，皆正常運作。
+- **誠實揭露的限制**：剛發布、尚未經過下次重新建置的全新內容，開啟後內容本身正常顯示，但社群分享預覽圖會是網站預設圖，不是該作品專屬封面，需等下次重新建置才會補上；另外測試過程中發現您的 Supabase 專案目前資料庫層級讀不到任何資料表（`PGRST205`），這是連線設定本身尚未完成（migration可能尚未實際套用），不是這次新架構造成的問題，需要您確認後才能完整驗收後台實際CRUD操作（新增作品/改觀看數/新增業主/改分類/改ABOUTME/改公告/下架作品這7項）。
+- **Git**：**尚未推送、尚未部署**，待您確認 PROJECT_PLAN.md 第22節說明、桌機/手機實際預覽畫面，並處理 GitHub Actions 所需的兩個新 Secrets 與 Supabase migration 確認後，再討論推送與部署。
+
+## 2026-12-17 — 版面微調＋整合完整初始化SQL（第十六輪）
+
+> 您確認 Supabase 專案的 SQL Editor 顯示 `public` schema底下確實0張表，要求整合一份完整的初始化SQL方便一次執行；同時提出四項前台視覺調整。
+
+- 新增 `supabase/full_init.sql`：把 `migrations/0001`～`0008` 依正確順序整合成同一份檔案，內容逐字相同，純粹方便在 SQL Editor 一次貼上執行，不需要分8次複製貼上；`supabase/README.md` 同步新增「資料庫完全是空的」情況下的簡化步驟說明。
+- 修正「BROWSE BY CONTENT」標題圖片比「BROWSE BY INDUSTRY」明顯大一號的問題：量測後發現 `title-content.png` 這張圖檔本身文字筆畫占圖片高度的比例（約97%）比其他標題圖（約86%）更滿，導致原本「依圖片整體高度同一倍率縮放」的公式換算出來的顯示大小不一致；修正為依實際筆畫高度校正，桌機/手機下兩個標題現在視覺大小一致。
+- ABOUT ME 簡介文字改為手機/桌機皆一律靠左對齊（原本手機寬度是置中）；拿掉簡介文字下方的「代表合作案例」與「過往經歷」兩段列表，首頁與獨立 `/about` 頁、後台個人品牌管理的即時預覽三處共用同一份元件，一併同步更新；資料庫裡的 `profile_cases`／`profile_experience` 資料與後台編輯功能本身保留，只是前台不再顯示。
+- 拿掉頁尾（全站footer）與獨立「聯絡」頁的「LET'S WORK TOGETHER」標題圖片，只保留下方的合作洽詢文案與聯絡方式（Email／Instagram／Threads），兩處皆為刪除顯示用的標題元件，其餘內容與連結不受影響。
+- **驗證**：`tsc --noEmit`／`npm run build`／`npm run lint` 皆通過；瀏覽器實測確認 BROWSE BY CONTENT／INDUSTRY 標題大小一致、ABOUT ME 文字靠左且案例/經歷列表已移除、頁尾與聯絡頁皆無「LET'S WORK TOGETHER」標題。
+- **Git**：依您明確指示「完成後更新到github」，本輪完成後會推送並觸發 GitHub Actions 部署正式網站（含前面第22節的架構修正一併推送）。

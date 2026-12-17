@@ -32,22 +32,21 @@ jobs:
         working-directory: web
         run: npm ci
 
-      # 後台 (admin) 路由群組與 middleware 需要一個真正的 Node.js 伺服器
-      # （登入保護、Supabase session）；GitHub Pages 只能放純靜態檔案，
-      # 無法執行伺服器端程式碼。這裡只是從「這次用來產生靜態檔案的暫存
-      # 工作目錄」移除它們，純粹是這個 CI 工作階段暫時性的操作——不會
-      # 影響、也不會提交回儲存庫，後台原始碼在 repo 裡完整保留，之後
-      # Phase 4 開發後台時可以繼續使用。
-      - name: Exclude admin backend from static export (CI-only, not committed)
-        working-directory: web
-        run: |
-          rm -rf "src/app/(admin)"
-          rm -f src/middleware.ts
-
+      # 後台 (admin) 現在是純前端（瀏覽器端 Supabase Auth + RLS 做權限驗證，
+      # 不依賴 Next.js middleware／伺服器），所以不需要再從靜態輸出中移除，
+      # /admin/ 會跟著前台一起部署到 GitHub Pages，可以直接在正式網址使用。
+      #
+      # NEXT_PUBLIC_SUPABASE_URL／NEXT_PUBLIC_SUPABASE_ANON_KEY 是「公開金鑰」
+      # （只能讀已發布資料、寫入動作仍受 RLS 擋下未登入者），會在這個建置步驟
+      # 直接編進前端 JS 檔案裡，所以必須先在 GitHub repo 設定
+      # Settings → Secrets and variables → Actions 新增同名的 Repository secret，
+      # 否則部署出去的網站會讀不到 Supabase、顯示本機示範資料。
       - name: Build static export
         working-directory: web
         env:
           STATIC_EXPORT: "true"
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
         run: npm run build
 
       - name: Upload Pages artifact

@@ -111,7 +111,7 @@ function workToVideoObject(work: Work, position?: number) {
     name: work.title,
     description: work.summary ?? undefined,
     uploadDate: work.published_at ?? undefined,
-    contentUrl: work.video_url,
+    contentUrl: work.instagram_url ?? work.youtube_url ?? work.other_url ?? undefined,
     thumbnailUrl: work.cover_image_url ? absoluteUrl(work.cover_image_url) : absoluteUrl("/og.jpg"),
     creator: { "@id": PERSON_ID },
   };
