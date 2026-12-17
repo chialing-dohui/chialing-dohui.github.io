@@ -1,11 +1,12 @@
 # 個人短影音作品集網站（Portfolio CMS）開發計畫
 
-> 版本：v0.10（Phase 3 V3 修正稿：Reels直式卡片／業主標籤與索引／標題圖片化／資料修正，待您實際瀏覽確認；尚未進入 Phase 4）
+> 版本：v0.11（Phase 3 最終視覺還原：Reels卡片改依畫布寬度分段、統一標題圖片素材、ALL WORKS 改為可搜尋/篩選的復古數位檔案視窗，待您實際瀏覽確認；尚未進入 Phase 4）
 > 撰寫對象：沒有工程背景的網站擁有者（您）
 > 目標：先把「要做什麼」「怎麼做」想清楚，確認後才開始動工
 
 ## 版本紀錄
 
+- **v0.11**：依您提供的 `design-reference/portfolio-final-design.webp`（實際收到的檔案是誤包成 zip 的 `portfolio-final-v3.png`，已解壓縮還原，詳見第14.6節說明）＋ `design-reference/assets/titles/` 九組標題圖片，完成以下調整（見第14.6節，取代14.5的卡片斷點與標題字體部分）：①全站固定大標題全部改用您提供的透明背景 PNG（不再是模擬字體），含大寫字高一致化處理；②Reels 卡片網格改為手機3／稍寬手機4／平板4-5／一般桌機筆電6／大型桌機(≥1536px)8；③卡片新增置中小型播放圖示；④ALL WORKS 頁重作為可搜尋、可依分類／業主篩選、可切換排序的復古數位檔案瀏覽視窗；⑤產業分類頁／業主作品頁改用同一套復古視窗外框，不再是純文字頁面；⑥FEATURED PROJECTS 改為較大型編輯式案例卡；⑦修正 Tailwind 設定缺少 `src/lib/` 掃描路徑的 bug（導致上一輪部分網格斷點樣式從未被產生）。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.10**：依您提供的 `design-reference/portfolio-final-v3.png` 修正稿，完成以下調整（見第14.5節，取代14.4的卡片／標題規格部分）：①全站作品卡片改為 9:16 直式 Reels 規格；②卡片新增「產業分類」＋「合作業主」兩種可點擊標籤；③修正作品04合作品牌欄位格式錯誤（「大嘻哈時代 2」→「大嘻哈時代2」），同步修正 CSV 與 `PORTFOLIO_MIGRATION.md`；④新增「BROWSE BY CLIENT」業主索引區塊（即時從真實資料聚合，不需新增資料庫欄位）；⑤全站固定大標題移除銀色金屬漸層字體，統一改為深藍粗斜體（標題圖片素材目前缺少，已列出待補清單，暫以同款網頁字體頂著）；⑥首頁新增 About Me 區塊，調整區塊順序。詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.9**：依您提供的 `design-reference/portfolio-final-design.png` 高擬真驗收稿與獨立素材，Pixel-perfect 還原前台視覺（見第14.4節，取代14.3方向），8支作品改用真實 migration-assets 資料顯示（不等 Supabase），詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)。**只在本機開發，沒有修改正式網站、沒有推送、沒有部署、沒有購買任何服務。**
 - **v0.8**：完成 Phase 3 前台視覺初版（設計系統、首頁／分類頁／詳情頁／特殊企劃頁重作、SEO與結構化資料遷移、Git結構整理與本機commit），詳見 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) 與對話中的完整 Phase 3 報告。**只在本機開發，沒有修改正式網站、沒有推送到任何 GitHub 倉庫、沒有部署、沒有購買任何服務。**
@@ -561,6 +562,20 @@ Phase 8（未來）　Instagram Graph API 串接
   - ⚠️ **缺少標題圖片素材**：您要求全站大標題改用「透明背景標題圖片」，但 `design-reference/assets/` 目前只提供了 `brand-wordmark.png`（CHIALING+0 品牌字標），沒有提供 REELS RANKING／BROWSE BY INDUSTRY／BROWSE BY CLIENT／LATEST WORKS／FEATURED PROJECTS／ALL WORKS／SPECIAL PROJECTS／ABOUT ME／LET'S WORK TOGETHER 這九組大標題的圖片檔。`SectionTitle` 元件已設計成「有圖用圖、沒圖先用同款深藍粗斜體字頂著」，之後您補上圖片檔案路徑即可直接切換，不需要改版面。
 - **首頁區塊順序**：Header → Hero → Reels Ranking → Browse by Industry → Browse by Client → All Works → Latest Works → Featured Projects → Special Projects → About Me → Let's Work Together（Footer）
 - **已知無法 100% 還原的部分**（延續14.4，本次沒有新增無法還原項目）：區塊大標題字體（見上方缺素材說明，和14.4的原因相同，不是新問題）；精選案例／特殊企劃區塊沿用新視覺語言延伸（驗收稿本身只畫到 BROWSE BY CLIENT 為止，沒有畫到這兩區塊）
+
+### 14.6 ⭐ Phase 3 最終視覺還原（取代14.5的卡片斷點與標題字體規定，其餘內容延續）
+
+> 2026-12-17 更新：您提供 `design-reference/assets/titles/` 九組標題透明 PNG＋`CLAUDE_PHASE3_V3.md`。本節同時記錄一個檔案問題與本輪的視覺／功能調整。
+
+- **檔案問題說明**：您這次訊息提到的驗收依據是 `design-reference/portfolio-final-design.webp`，但實際收到的檔案是 `design-reference/portfolio-final-v3.png`——檢查後發現這個檔案其實是一個被誤存成 `.png` 副檔名的 **zip 壓縮檔**，裡面裝的是最早一輪的 `portfolio-final-design.png`＋`README.txt`＋`assets/`（經比對，內容與目前 `design-reference/assets/` 既有素材逐位元組相同）。已自動解壓縮還原成 `design-reference/portfolio-final-design.png`（1672×941）並刪除誤存的 zip，以這張圖做為本輪視覺比對依據。沒有找到名為 `portfolio-final-design.webp` 的檔案——如果您本來想提供的是不同於這張 PNG 的新版驗收稿，麻煩重新提供一次，副檔名與實際檔案格式記得一致。
+- **全站固定大標題改用真實圖片**：`design-reference/assets/titles/` 的九張圖（已複製到 `web/public/images/titles/`）全部套用，取代上一輪的模擬字體。其中 `title-featured.png`／`title-special.png` 因為英文字有下伸筆畫（descender）所以原始圖檔比其他七張高，`SectionTitle` 元件（`web/src/components/ui/section-title.tsx`）改用「依圖片原始像素套用同一個縮放倍率」而不是「縮放成同一個 box 高度」，確保九組標題的大寫字高在視覺上一致。Header 小 Logo 改用 `header-logo.png`（與 `brand-wordmark.png` 內容相同，只是依規格分開命名）。
+- **Reels 卡片網格改版**（取代14.5的5/4/3/2）：手機3／稍寬手機(480px)4／平板(sm~md)4-5／一般桌機筆電(lg≥1024px)6／大型桌機(2xl≥1536px)8，統一常數在 `web/src/lib/ui-constants.ts` 的 `WORK_GRID_CLASS`。卡片新增置中小型半透明播放圖示（不遮擋主體）。
+- **修正一個會讓版面樣式「悄悄失效」的設定錯誤**：`web/tailwind.config.ts` 的 `content` 掃描路徑原本沒有包含 `src/lib/**`，導致上一輪定義在 `ui-constants.ts` 裡的部分網格斷點 class（例如 `lg:grid-cols-6`）從未被 Tailwind 實際產生對應的 CSS，桌機版網格因此一直卡在最小斷點（3欄），本輪已修正並重新確認各斷點欄數正確。
+- **ALL WORKS 重作為「復古數位檔案瀏覽視窗」**：沿用排行榜的多層外框／標題列／像素游標（`RetroRankingWindow` 元件泛化為可共用），內建真正可操作的搜尋欄（依作品名稱即時過濾）、分類篩選、業主篩選、排序切換（瀏覽數／發布日期），皆為 client component（`WorksBrowser`），資料來自伺服器端已抓好的真實作品清單。
+- **產業分類頁／業主作品頁visual統一**：改用同一套復古視窗外框（`RetroRankingWindow` 新增 `titleText` 模式，給沒有對應圖片素材的動態分類名稱／業主名稱使用同一套深藍粗斜體文字樣式），不再是純文字頁面。
+- **FEATURED PROJECTS 改為編輯式大卡**：新增 `FeaturedProjectCard` 元件（橫式封面＋完整摘要＋標籤），一排最多2張，不是密集的 9:16 網格。
+- **Hero 比例**：維持構圖不變，微調了間距讓 Header＋Hero 合計高度更貼近畫布寬度的26%，沒有放大品牌字標或增加留白。
+- **已知無法 100% 還原的部分**（延續14.4／14.5）：區塊大標題字體問題已解決（本輪已套用真實圖片）；精選案例／特殊企劃區塊沿用新視覺語言延伸（原始驗收稿沒有畫到這兩區塊，原因同前）。
 
 ---
 

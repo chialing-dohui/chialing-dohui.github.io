@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -19,7 +20,7 @@ export function Navbar() {
     <header className="border-b-2 border-deep-blue/90">
       <nav className="flex items-center justify-between gap-2 px-4 py-3 sm:px-8">
         <Link href="/" className="shrink-0" onClick={() => setOpen(false)}>
-          <span className="text-base font-black tracking-widest text-deep-blue">CHIALING+0</span>
+          <Image src="/images/titles/header-logo.png" alt="CHIALING+0" width={2071} height={416} priority className="h-6 w-auto sm:h-7" />
         </Link>
 
         <ul className="hidden flex-wrap gap-1 text-sm font-medium md:flex">

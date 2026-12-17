@@ -13,7 +13,7 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-5 py-16">
       <div className="space-y-1 text-center">
-        <SectionTitle as="h1" text="ABOUT ME" className="text-4xl" />
+        <SectionTitle as="h1" titleKey="about" priority />
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-deep-blue/60">{SITE.jobTitle}</p>
       </div>
       <RetroWindow title="about_me.txt">

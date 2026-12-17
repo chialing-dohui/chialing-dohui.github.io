@@ -38,6 +38,12 @@ export function WorkCard({
               NO COVER
             </div>
           )}
+          <span
+            aria-hidden="true"
+            className="absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/70 bg-deep-blue/35 text-white backdrop-blur-sm transition group-hover:bg-deep-blue/55"
+          >
+            <span className="translate-x-[1px] text-[11px]">▶</span>
+          </span>
           {rank !== undefined && (
             <span className="absolute left-1.5 top-1.5 rounded border-2 border-deep-blue bg-white px-1.5 py-0.5 font-mono text-xs font-black text-deep-blue shadow-[2px_2px_0_rgba(24,37,105,0.3)]">
               #{rank}

@@ -1,1 +1,0 @@
-將 design-reference 資料夾合併到 Portfolio-Website。portfolio-final-design.png 為高擬真視覺驗收稿，不得自行簡化。assets 為獨立素材。示意圖中的作品封面與數字均為佔位，必須替換成 migration-assets 真實資料。透明 PNG 經自動去背，請檢查邊緣。郵票齒孔、視窗、分類圖示及像素游標用 CSS/SVG 實作。不得整張設計稿當網站背景，不部署、不 Push。

@@ -2,43 +2,62 @@ import type { ElementType } from "react";
 import Image from "next/image";
 
 /**
- * 全站固定英文大標題——統一樣式，依指令完全移除銀色金屬漸層／立體陰影。
+ * 全站固定英文大標題——統一使用 design-reference/assets/titles/ 提供的透明背景
+ * PNG（深藍 #101F6C 粗斜體），不再用網頁字體模擬或自行繪製。
  *
- * 正式規格是「透明背景標題圖片」，但目前 design-reference/assets/ 只提供了
- * CHIALING+0 品牌字標（brand-wordmark.png），沒有提供其餘大標題
- * （REELS RANKING／BROWSE BY INDUSTRY／…）的圖片素材。
- * 在您補充這些圖片之前，先用「深藍色、粗體、斜體」的網頁字體樣式頂著，
- * 視覺方向（顏色、斜體、粗體）跟 BROWSE BY INDUSTRY 一致，之後只要把
- * `imageSrc` 補上真實圖檔路徑，就會自動改用圖片，不需要再改版面。
+ * FEATURED PROJECTS／SPECIAL PROJECTS 的原始圖檔比其他標題多了小寫字母的
+ * 下伸部分（descender），單純把所有圖片縮放到同一個「圖片高度」會讓這兩個
+ * 標題的「大寫字高」看起來比其他標題小。改成依「圖片原始像素」做同一個縮放
+ * 倍率（而不是縮放到同一個 box 高度），大寫字高就會跟其他標題一致，只是
+ * 外框高一點點——對應您的規格「各大標題視覺上的大寫字高應一致，而非強制圖片
+ * 高度完全一致」。
  */
+const TITLE_ASSETS = {
+  ranking: { src: "/images/titles/title-ranking.png", width: 1814, height: 173, text: "REELS RANKING" },
+  industry: { src: "/images/titles/title-industry.png", width: 2518, height: 173, text: "BROWSE BY INDUSTRY" },
+  client: { src: "/images/titles/title-client.png", width: 2177, height: 173, text: "BROWSE BY CLIENT" },
+  works: { src: "/images/titles/title-works.png", width: 1327, height: 173, text: "ALL WORKS" },
+  latest: { src: "/images/titles/title-latest.png", width: 1698, height: 173, text: "LATEST WORKS" },
+  featured: { src: "/images/titles/title-featured.png", width: 2313, height: 216, text: "FEATURED PROJECTS" },
+  special: { src: "/images/titles/title-special.png", width: 2075, height: 216, text: "SPECIAL PROJECTS" },
+  about: { src: "/images/titles/title-about.png", width: 1217, height: 173, text: "ABOUT ME" },
+  contact: { src: "/images/titles/title-contact.png", width: 2546, height: 173, text: "LET'S WORK TOGETHER" },
+} as const;
+
+export type TitleKey = keyof typeof TITLE_ASSETS;
+
+/** 173px 原始高度對應的「桌機／手機可見大寫字高」縮放目標。 */
+const CAP_HEIGHT_DESKTOP = 32;
+const CAP_HEIGHT_MOBILE = 22;
+const BASE_NATURAL_HEIGHT = 173;
+
 export function SectionTitle({
   as: Tag = "h2",
-  text,
-  imageSrc,
-  imageWidth = 420,
-  imageHeight = 80,
+  titleKey,
   className = "",
+  priority = false,
 }: {
   as?: ElementType;
-  text: string;
-  imageSrc?: string;
-  imageWidth?: number;
-  imageHeight?: number;
+  titleKey: TitleKey;
   className?: string;
+  priority?: boolean;
 }) {
-  if (imageSrc) {
-    return (
-      <Tag className={className}>
-        <Image src={imageSrc} alt={text} width={imageWidth} height={imageHeight} className="h-auto w-auto max-w-full" />
-      </Tag>
-    );
-  }
+  const asset = TITLE_ASSETS[titleKey];
+  const mobileH = Math.round((asset.height / BASE_NATURAL_HEIGHT) * CAP_HEIGHT_MOBILE);
+  const desktopH = Math.round((asset.height / BASE_NATURAL_HEIGHT) * CAP_HEIGHT_DESKTOP);
 
   return (
-    <Tag
-      className={`font-black italic uppercase tracking-tight text-deep-blue ${className}`}
-    >
-      {text}
+    <Tag className={className}>
+      <Image
+        src={asset.src}
+        alt={asset.text}
+        width={asset.width}
+        height={asset.height}
+        priority={priority}
+        className="title-img object-contain"
+        style={{ ["--th-mobile" as string]: `${mobileH}px`, ["--th-desktop" as string]: `${desktopH}px` }}
+        sizes="(max-width: 640px) 50vw, 400px"
+      />
     </Tag>
   );
 }

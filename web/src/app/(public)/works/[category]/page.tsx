@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui/empty-state";
+import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
 import { WorkCard } from "@/components/works/work-card";
 import { getCategoryByKey, getWorksByCategory } from "@/lib/works-data";
 import { WORK_GRID_CLASS } from "@/lib/ui-constants";
@@ -29,6 +30,7 @@ export async function generateMetadata({
   };
 }
 
+/** 產業分類頁——與 ALL WORKS 共用同一套復古視窗視覺系統，不退化成純文字頁面。 */
 export default async function CategoryPage({
   params,
 }: {
@@ -42,23 +44,18 @@ export default async function CategoryPage({
   const works = await getWorksByCategory(category, source);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-5 py-10 sm:px-8">
-      <div className="space-y-1 text-center sm:text-left">
-        <span className="text-4xl">{CATEGORY_ICON[category.key] ?? "✨"}</span>
-        <h1 className="text-2xl font-black uppercase tracking-tight text-deep-blue sm:text-3xl">
-          {category.display_name_short}
-        </h1>
-        <p className="text-xs text-deep-blue/50">{category.display_name_full}</p>
-      </div>
-      {works.length === 0 ? (
-        <EmptyState>這個分類目前還沒有已發佈的作品。</EmptyState>
-      ) : (
-        <div className={WORK_GRID_CLASS}>
-          {works.map((work) => (
-            <WorkCard key={work.id} work={work} category={category} />
-          ))}
-        </div>
-      )}
+    <div className="px-4 py-8 sm:px-8 sm:py-10">
+      <RetroRankingWindow titleText={`${CATEGORY_ICON[category.key] ?? "✨"} ${category.display_name_full}`} titleAs="h1">
+        {works.length === 0 ? (
+          <EmptyState>這個分類目前還沒有已發佈的作品。</EmptyState>
+        ) : (
+          <div className={WORK_GRID_CLASS}>
+            {works.map((work) => (
+              <WorkCard key={work.id} work={work} category={category} />
+            ))}
+          </div>
+        )}
+      </RetroRankingWindow>
     </div>
   );
 }

@@ -54,3 +54,17 @@
 - **已知限制／缺素材**：全站大標題規格要求使用透明背景圖片，但目前只有品牌字標圖檔，其餘9組標題圖片都還沒提供，已在 `SectionTitle` 元件做成「有圖用圖、沒圖先用同款深藍粗斜體字頂著」，詳細清單見對話中的驗收報告
 - **驗證**：`npm run build`／`npm run lint` 皆通過；桌機1440px／手機390px首頁截圖、9:16卡片、業主索引、大嘻哈時代2業主頁、合作聯絡區塊皆已在瀏覽器實際渲染確認
 - **Git**：刪除 `chrome-heading.tsx`，本輪異動已本機 commit，沒有推送
+
+## 2026-12-17 — Phase 3 最終視覺還原：真實標題圖片／Reels網格改版／ALL WORKS數位檔案視窗（第四輪）
+
+> 您提供了 `design-reference/assets/titles/` 九組標題透明 PNG 素材，詳見 [PROJECT_PLAN.md 第14.6節](PROJECT_PLAN.md)。
+
+- **檔案問題**：訊息提到的 `portfolio-final-design.webp` 實際不存在；收到的 `portfolio-final-v3.png` 其實是被誤存成 .png 的 zip 壓縮檔，內含最早一輪的 `portfolio-final-design.png`＋素材（與現有 assets/ 逐位元組相同）。已自動解壓縮還原 `portfolio-final-design.png` 作為本輪視覺比對依據，並在報告中請您確認是否有另一張真正的 .webp 驗收稿要補給我們。
+- **全站大標題改用真實圖片**：九張 `title-*.png`（已複製到 `web/public/images/titles/`）全部套用，取代上一輪的模擬字體；`SectionTitle` 元件改用「依圖片原始像素套用同一倍率」處理 FEATURED PROJECTS／SPECIAL PROJECTS 兩張較高（含下伸筆畫）的圖，確保九組標題大寫字高視覺一致
+- **修正一個真正的 bug**：`web/tailwind.config.ts` 的 `content` 掃描路徑沒有包含 `src/lib/**`，導致上一輪 `ui-constants.ts` 裡定義的 `lg:grid-cols-6` 等斷點 class 從未被 Tailwind 產生對應 CSS，桌機版網格一直卡在3欄；已修正並重新驗證各斷點（手機3／480px起4／平板4-5／一般桌機筆電(lg)6／大型桌機(2xl≥1536px)8）
+- **卡片新增置中播放圖示**（半透明圓形，不遮擋主體）
+- **ALL WORKS 重作為復古數位檔案瀏覽視窗**：新增 `WorksBrowser` client component，內建真正可操作的搜尋、分類篩選、業主篩選、排序切換，外框沿用 `RetroRankingWindow`（泛化支援 `titleKey` 圖片模式與 `titleText` 文字模式兩種標題）
+- **產業分類頁／業主作品頁**：改用同一套復古視窗外框，不再是純文字頁面
+- **FEATURED PROJECTS**：新增 `FeaturedProjectCard` 編輯式大卡（橫式封面＋摘要＋標籤），取代原本的小型網格
+- **驗證**：`npm run build`／`npm run lint` 皆通過；桌機1440px／1600px（確認8欄大桌機斷點）／手機390px首頁、ALL WORKS 搜尋篩選互動、產業分類頁、大嘻哈時代2業主頁皆已在瀏覽器實際操作確認，console 無錯誤
+- **Git**：本輪異動已本機 commit，沒有推送

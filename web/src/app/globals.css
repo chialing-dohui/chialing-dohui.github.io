@@ -18,6 +18,21 @@ body {
 }
 
 /*
+ * 全站固定英文大標題圖片——手機／桌機用不同高度，確保大寫字高在
+ * design-reference/assets/titles/ 的所有標題之間視覺一致（見 section-title.tsx）。
+ * Tailwind 無法對逐張圖片不同的動態 px 值做靜態掃描，改用 CSS 變數 + media query。
+ */
+.title-img {
+  height: var(--th-mobile);
+  width: auto;
+}
+@media (min-width: 640px) {
+  .title-img {
+    height: var(--th-desktop);
+  }
+}
+
+/*
  * 郵票齒孔邊框（stamp perforation）——portfolio-final-design.png 設計稿的核心裝飾元素。
  * 用 CSS mask 在卡片四邊「打洞」，讓底下的背景紋理透出來，而不是單純畫一條虛線。
  * --notch 是洞的半徑、--pitch 是洞與洞的間距，兩者都用固定 px，確保在任何尺寸下
