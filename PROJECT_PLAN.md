@@ -1230,3 +1230,19 @@ GitHub Pages 只能放純靜態檔案，沒有 Node.js 伺服器。原本的程�
 - [x] 本機靜態匯出＋瀏覽器實測桌機／375px手機：職稱文字與ABOUT ME同步、導覽列四項與手機選單正確、COURSES & WORKSHOPS在資料表不存在時正確不顯示（不是破版或報錯）、其餘首頁區塊不受影響
 - [ ] 執行兩份migration後，用正式帳密登入後台，測試課程/場次/服務標籤/企業講座設定的新增編輯刪除
 - [ ] 正式網站確認COURSES & WORKSHOPS卡片、合作洽詢按鈕、新版導覽列實際顯示正常
+
+## 29. 修正服務標籤因migration未執行而消失的問題（2026-12-18）
+
+完整過程記錄於 `DEVELOPMENT_LOG.md`「第二十六輪」。重點摘要：
+
+- 檢查確認上一輪的兩份migration（0014/0015）仍未在正式資料庫執行，這是COURSES & WORKSHOPS區塊、企業內訓橫幅、導覽列錨點失效的唯一原因；GRANT/RLS寫法本身沒問題。
+- 修正一個真正的程式碼bug：`profile_services`查詢失敗（表不存在）時，原本會讓六個服務標籤變成空陣列而消失；改為查詢「真的失敗」時退回本機備援標籤，「成功但零筆」（後台主動隱藏）時才照實顯示空。詳見[`profile-data.ts`](web/src/lib/profile-data.ts)、[`live-bundle.ts`](web/src/lib/live-bundle.ts)的`localFallbackServices()`。
+- **尚待您執行**：依序執行 [0014_courses.sql](supabase/migrations/0014_courses.sql)、[0015_profile_services.sql](supabase/migrations/0015_profile_services.sql)（完整SQL已直接提供）。
+
+### 29.1 回歸測試清單
+
+- [x] `npx tsc --noEmit`／`npm run lint`／`STATIC_EXPORT=true npm run build`（正式Supabase憑證、migration未套用狀態）皆通過
+- [x] 建置輸出確認六個服務標籤文字正確出現（修正前為空白）
+- [x] 本機靜態匯出＋瀏覽器實測：導覽列/職稱文字/服務標籤/WORKS排行正常，COURSES & WORKSHOPS在表不存在時正確不顯示
+- [ ] 執行migration後用正式帳密登入後台測試課程/服務標籤/企業講座設定CRUD
+- [ ] 正式網站確認COURSES & WORKSHOPS卡片、企業合作洽詢按鈕、導覽列錨點、服務標籤皆正常顯示

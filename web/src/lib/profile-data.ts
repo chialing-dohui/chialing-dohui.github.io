@@ -19,6 +19,28 @@ export interface AboutProfile {
   services: ProfileService[];
 }
 
+/**
+ * 服務項目膠囊標籤本機備援資料——這六個標籤原本是寫死在首頁的真實內容，這一輪才
+ * 移進 Supabase 的 profile_services 表。跟 profile_awards（新功能、沒有對應的舊
+ * 寫死內容）不一樣：profile_services 查詢失敗時（例如 migration 還沒套用、資料表
+ * 不存在）必須退回這份本機資料，不能直接顯示空陣列，否則訪客會看到標籤整排消失。
+ */
+function localFallbackServices(): ProfileService[] {
+  const now = new Date().toISOString();
+  return LOCAL_PROFILE_SERVICES.map((s, i) => ({
+    id: `local-service-${i}`,
+    profile_id: PROFILE_ID,
+    label: s.label,
+    href: s.href,
+    sort_order: i,
+    is_visible: true,
+    created_at: now,
+    updated_at: now,
+  }));
+}
+
+export { localFallbackServices };
+
 function localFallback(): AboutProfile {
   const now = new Date().toISOString();
   return {
@@ -52,16 +74,7 @@ function localFallback(): AboutProfile {
     // 獲獎紀錄完全由 Supabase 的 profile_awards 表管理，本機備援模式沒有對應
     // 的寫死資料可用，寧可顯示「沒有獎項」也不要編造內容。
     awards: [],
-    services: LOCAL_PROFILE_SERVICES.map((s, i) => ({
-      id: `local-service-${i}`,
-      profile_id: PROFILE_ID,
-      label: s.label,
-      href: s.href,
-      sort_order: i,
-      is_visible: true,
-      created_at: now,
-      updated_at: now,
-    })),
+    services: localFallbackServices(),
   };
 }
 
@@ -82,29 +95,32 @@ export async function getAboutProfile(): Promise<{ data: AboutProfile; source: "
         .maybeSingle<SiteProfile>();
 
       if (profile) {
-        const [{ data: cases }, { data: experience }, { data: awards }, { data: services }] = await Promise.all([
-          supabase.from("profile_cases").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
-          supabase.from("profile_experience").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
-          supabase
-            .from("profile_awards")
-            .select("*")
-            .eq("profile_id", PROFILE_ID)
-            .eq("is_visible", true)
-            .order("sort_order"),
-          supabase
-            .from("profile_services")
-            .select("*")
-            .eq("profile_id", PROFILE_ID)
-            .eq("is_visible", true)
-            .order("sort_order"),
-        ]);
+        const [{ data: cases }, { data: experience }, { data: awards }, { data: services, error: servicesError }] =
+          await Promise.all([
+            supabase.from("profile_cases").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
+            supabase.from("profile_experience").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
+            supabase
+              .from("profile_awards")
+              .select("*")
+              .eq("profile_id", PROFILE_ID)
+              .eq("is_visible", true)
+              .order("sort_order"),
+            supabase
+              .from("profile_services")
+              .select("*")
+              .eq("profile_id", PROFILE_ID)
+              .eq("is_visible", true)
+              .order("sort_order"),
+          ]);
         return {
           data: {
             profile,
             cases: (cases ?? []) as ProfileCase[],
             experience: (experience ?? []) as ProfileExperience[],
             awards: (awards ?? []) as ProfileAward[],
-            services: (services ?? []) as ProfileService[],
+            // profile_services 查詢真的失敗時（表不存在等）退回本機備援標籤，而不是
+            // 空陣列；查詢成功但目前就是零筆（後台真的把全部標籤隱藏了）才照實顯示空。
+            services: servicesError ? localFallbackServices() : ((services ?? []) as ProfileService[]),
           },
           source: "supabase",
         };

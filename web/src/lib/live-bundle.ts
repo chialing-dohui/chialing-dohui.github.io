@@ -18,6 +18,7 @@ import type {
 } from "@/types/database";
 import type { ClientSummary } from "@/lib/works-data";
 import type { AboutProfile } from "@/lib/profile-data";
+import { localFallbackServices } from "@/lib/profile-data";
 import type { CourseWithSessions } from "@/lib/courses-data";
 
 export interface LiveBundle {
@@ -243,7 +244,20 @@ export async function fetchLiveBundle(): Promise<{ patch: Partial<LiveBundle>; f
     // awards 獨立判斷：profile_awards 這張表是後來才新增的，如果還沒執行對應的
     // migration（表不存在），讓它安全退回空陣列就好，不要因為這一張新表還沒
     // 就緒，連帶卡住「主文／代表案例／經歷」這三張早就存在的表的即時更新。
-    patch.profile = profile ? { profile, cases, experience, awards: awards ?? [], services: services ?? [] } : null;
+    //
+    // services 不一樣：這六個標籤原本是寫死在首頁的真實內容，查詢真的失敗時
+    // （services === undefined，表示 safe() 攔到例外，例如表不存在）要退回本機
+    // 備援標籤，不能讓它變成空陣列、害訪客看到標籤整排消失；查詢成功但後台真的
+    // 把全部標籤隱藏了（services 是長度 0 的陣列，不是 undefined）才照實顯示空。
+    patch.profile = profile
+      ? {
+          profile,
+          cases,
+          experience,
+          awards: awards ?? [],
+          services: services !== undefined ? services : localFallbackServices(),
+        }
+      : null;
   }
 
   // courses／course_sessions 是兩張獨立的表，但要湊成一份「課程＋底下場次」的

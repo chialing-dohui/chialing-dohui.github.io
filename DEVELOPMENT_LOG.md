@@ -311,3 +311,15 @@
 - **驗證**：`tsc --noEmit`／`npm run lint`／`npm run build`／`STATIC_EXPORT=true npm run build`皆通過；本機靜態匯出＋瀏覽器實測桌機與375px手機寬度，確認職稱文字與ABOUT ME同步更新、導覽列四項正確連結與手機選單樣式、首頁其餘區塊（產業/內容/業主分類、作品排行、ABOUT ME）未受影響、`/admin/courses`等新後台頁面在未登入時正確導向登入頁（沒有因新功能而報錯）。
 - **尚待您確認／處理**：(1) 請執行 [0014_courses.sql](supabase/migrations/0014_courses.sql) 與 [0015_profile_services.sql](supabase/migrations/0015_profile_services.sql)（請依序執行，0014在前、0015在後），執行後 `node scripts/check-schema.mjs` 應全部顯示✅；(2) migration執行後，麻煩實際用正式帳密登入後台，測試課程新增/編輯/刪除/場次管理、服務標籤編輯、企業講座設定是否正常儲存（基於安全規則我不會輸入您的密碼，無法自己完成這一步）；(3) 確認前台COURES & WORKSHOPS卡片、企業合作洽詢按鈕、新版導覽列在正式網站上實際顯示正常。
 - **Git**：依您指示完成驗證後直接推送並部署正式網站。
+
+## 2026-12-18 — 修正服務標籤因migration未執行而消失的問題（第二十六輪）
+
+> 您回報部署後正式網站上：「2027 課程與講座」導覽點擊後沒有對應區塊、COURSES & WORKSHOPS整個區塊未顯示、企業內訓橫幅未顯示、首頁六個服務標籤也消失了；ABOUT ME／AWARDS／作品集正常。要求立即檢查migration是否套用、資料表/GRANT/RLS是否正常、是否因條件式渲染被整個隱藏，並提供完整SQL指令（不要只給檔名）。
+
+- **檢查結果**：用正式Supabase憑證實際執行 `node scripts/check-schema.mjs`，確認上一輪送給您的兩份migration（`0014_courses.sql`、`0015_profile_services.sql`）**還沒有在正式資料庫執行**——`courses`／`course_sessions`／`profile_services`三張表、`site_settings`的新欄位皆顯示「資料表不存在」。這是症狀1～4（課程區塊、企業橫幅、導覽錨點）的唯一原因，GRANT／RLS語法本身沒有問題（這兩份migration已經包含完整的GRANT與RLS政策，只是整份檔案都還沒執行過，不是部分欄位或權限漏掉）。
+- **找到並修正一個真正的程式碼bug（症狀5：服務標籤消失）**：`profile_services`查詢失敗時（資料表不存在），原本的程式碼會直接把服務標籤陣列設為空陣列`[]`，導致首頁主視覺下方六個標籤完全消失——這點不符合您「服務項目不得因資料庫查詢失敗而無聲消失」的要求（獲獎紀錄`profile_awards`刻意設計成失敗時顯示空陣列是合理的，因為本來就沒有獎項的本機備援文案；但服務標籤不一樣，這六個標籤原本就是真實內容，只是這一輪才搬進資料庫，失敗時應該退回原本的文字，不是變成空白）。修正：[`profile-data.ts`](web/src/lib/profile-data.ts)（建置階段）與[`live-bundle.ts`](web/src/lib/live-bundle.ts)（瀏覽器即時讀取）新增 `localFallbackServices()`，查詢「真的失敗」（例如資料表不存在）時退回這份本機備援標籤；查詢「成功但目前就是零筆」（例如您在後台把全部標籤都隱藏了）時，仍然照實顯示空——這兩種狀況用「有沒有`error`／`services`是不是`undefined`」正確區分，不會把您刻意隱藏標籤的操作誤判成錯誤而強制顯示備援內容。
+- **企業內訓橫幅、COURES & WORKSHOPS區塊本身不需要改程式碼**：這兩者在程式碼上已經符合您的要求（課程卡片與企業橫幅各自獨立判斷，企業橫幅只要後台`corporate_section_enabled`開著就會顯示，不受課程是否存在影響），會在migration執行後自動恢復正常，不是程式邏輯錯誤。
+- **已附上完整SQL指令**（直接貼在對話裡，不是只給檔名），請依序在Supabase SQL Editor執行：先0014_courses.sql，再0015_profile_services.sql。
+- **驗證**：`tsc --noEmit`／`npm run lint`／`STATIC_EXPORT=true npm run build`（用正式Supabase憑證、migration尚未套用的狀態下建置）皆通過；檢查建置輸出的`out/index.html`，確認六個服務標籤文字正確出現（修正前會是空白）；本機靜態匯出＋瀏覽器實測，確認導覽列、職稱文字、服務標籤、WORKS排行等其餘區塊皆正常，COURSES & WORKSHOPS區塊在資料表仍不存在時正確地「安全不顯示」（不是破版或報錯），符合migration執行前的預期行為。
+- **尚待您確認／處理**：(1) 執行兩份migration（SQL已直接附上）；(2) 執行後跑一次 `node scripts/check-schema.mjs` 確認全部✅；(3) 用正式網址實際確認COURSES & WORKSHOPS卡片、企業合作洽詢按鈕、導覽列錨點、六個服務標籤皆正常顯示。
+- **Git**：完成驗證後直接推送並部署正式網站。
