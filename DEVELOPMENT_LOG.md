@@ -126,3 +126,14 @@
 - **驗證**：GitHub Actions `build`／`deploy` 皆成功；實際開啟正式網址確認首頁、About、全部作品、分類頁、作品詳情頁、中文業主頁、sitemap.xml 皆正常（200），`/admin` 與不存在網址正確回應404，Console 無錯誤；桌機1440px／1920px、手機390px／430px已截圖確認正式網站畫面正確。
 - **已知限制**：後台CMS／Supabase尚未啟用（Phase 4範圍）；特殊企劃系列名稱仍是暫定文字；Featured/Special首頁展示仍依第14.7節暫停；npm audit列出的漏洞皆屬伺服器端功能，純靜態部署不受影響。
 - **Git**：本輪異動已本機 commit（`f187b92`、`d88bd01`），已推送至 `chialing-dohui/chialing-dohui.github.io` 並正式部署上線。
+
+## 2026-12-17 — 更新 Favicon：移除人物插畫，改用+0品牌圖示（第九輪）
+
+> 您提供新素材 `design-reference/assets/favicon.png`，要求移除原本的人物插畫網站圖示、改用深藍銀色「+0」品牌圖示，並更新分頁標題，詳見 [PROJECT_PLAN.md 第14.10節](PROJECT_PLAN.md)。
+
+- 刪除舊的人物插畫圖示 `web/public/favicon.png`；用 macOS 內建 `sips` 工具從新素材（1254×1254）產生16×16／32×32／48×48／192×192／512×512五種PNG＋180×180 Apple Touch Icon＋`favicon.ico`，存放於 `web/public/icons/` 與 `web/public/favicon.ico`。
+- `web/src/app/layout.tsx` 的 `metadata.icons` 更新為列出全部6個圖示；每個圖示網址加上 `?v=2` 版本號避免瀏覽器沿用舊的人物插畫快取。
+- 瀏覽器分頁預設標題改為「CHIALING+0｜短影音作品集」，其餘子頁面標題不受影響。
+- **驗證**：一般模式與 `STATIC_EXPORT=true` 靜態匯出模式皆已重新 build／lint 確認通過；瀏覽器實際確認6個圖示網址皆200、圖示內容正確清楚、分頁標題正確，console無錯誤。
+- **已知限制**：此 Mac 未安裝 Xcode，無法用 iOS 模擬器實測 Mobile Safari 分頁圖示，改以確認圖示設定完全符合各瀏覽器標準讀取方式替代；若使用者實機看到舊圖示，通常是瀏覽器自身的圖示快取，需要清除瀏覽器快取或重新加入書籤。
+- **Git**：本輪異動已本機 commit，依您本輪指示（「完成測試後推送」）推送至 `chialing-dohui/chialing-dohui.github.io` 並正式部署上線。

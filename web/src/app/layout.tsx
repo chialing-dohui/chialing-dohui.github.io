@@ -14,7 +14,14 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
-const TITLE = `${SITE.personName}+0 | ${SITE.jobTitle}`;
+const TITLE = "CHIALING+0｜短影音作品集";
+
+/**
+ * 圖示檔名加上 ?v= 版本號，確保換新 favicon（移除舊的人物插畫圖示）後，
+ * 瀏覽器不會繼續沿用舊版快取——網址變了，瀏覽器才會重新抓取。
+ * 下次再換圖示時，把這個數字往上加即可。
+ */
+const ICON_VERSION = "2";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -23,7 +30,17 @@ export const metadata: Metadata = {
   keywords: [...SITE.keywords],
   authors: [{ name: SITE.personName }],
   robots: { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-snippet": -1 } },
-  icons: { icon: "/favicon.png" },
+  icons: {
+    icon: [
+      { url: `/icons/icon-16.png?v=${ICON_VERSION}`, sizes: "16x16", type: "image/png" },
+      { url: `/icons/icon-32.png?v=${ICON_VERSION}`, sizes: "32x32", type: "image/png" },
+      { url: `/icons/icon-48.png?v=${ICON_VERSION}`, sizes: "48x48", type: "image/png" },
+      { url: `/icons/icon-192.png?v=${ICON_VERSION}`, sizes: "192x192", type: "image/png" },
+      { url: `/icons/icon-512.png?v=${ICON_VERSION}`, sizes: "512x512", type: "image/png" },
+      { url: `/favicon.ico?v=${ICON_VERSION}`, sizes: "any" },
+    ],
+    apple: [{ url: `/icons/apple-touch-icon.png?v=${ICON_VERSION}`, sizes: "180x180", type: "image/png" }],
+  },
   alternates: { canonical: SITE_URL },
   openGraph: {
     title: TITLE,
