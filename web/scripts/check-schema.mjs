@@ -48,13 +48,24 @@ const TABLE_COLUMNS = {
   profile_cases: ["id", "profile_id", "label", "sort_order"],
   profile_experience: ["id", "profile_id", "sort_order"],
   profile_awards: ["id", "profile_id", "name", "organizer", "year", "description", "link_url", "sort_order", "is_visible"],
+  profile_services: ["id", "profile_id", "label", "href", "sort_order", "is_visible"],
   site_settings: [
     "id", "announcement_enabled", "announcement_text", "announcement_url",
     "contact_tagline", "contact_email", "contact_instagram_url", "contact_threads_url",
     "ranking_display_count", "latest_display_count", "contact_intro_text", "contact_tags",
+    "corporate_section_enabled", "corporate_service_name", "corporate_contact_email", "corporate_button_text",
+    "nav_courses_label",
   ],
   content_types: ["id", "key", "name_zh", "name_en", "icon", "sort_order", "is_visible"],
   clients: ["id", "name", "logo_url", "sort_order", "show_on_homepage"],
+  courses: [
+    "id", "name", "subtitle", "description", "cover_image_url", "price_label",
+    "signup_url", "enrollment_status", "sort_order", "status",
+  ],
+  course_sessions: [
+    "id", "course_id", "session_date", "start_time", "end_time", "city",
+    "venue_name", "venue_address", "enrollment_status", "is_public",
+  ],
 };
 
 async function checkTable(table, columns) {

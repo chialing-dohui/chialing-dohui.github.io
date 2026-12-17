@@ -6,7 +6,7 @@
 export const LOCAL_PROFILE = {
   nameZh: "張嘉玲",
   nameEn: "Chialing +0",
-  titlePrimary: "短影音編導｜創意企劃｜內容策略",
+  titlePrimary: "短影音編導｜創意企劃｜內容策略｜後製剪輯",
   subtitle: null as string | null,
   bioParagraphs: [
     "加個零文化傳播有限公司創辦人，經營行銷自媒體[《加個零社群觀察》](https://www.instagram.com/dohui_diary/)，專注於社群內容策略、短影音創意及品牌溝通，偶爾開課、賣賣東西。",
@@ -25,4 +25,14 @@ export const LOCAL_PROFILE_EXPERIENCE = [
   "柯文哲2014競選團隊",
   "《今周刊》社群營運",
   "公部門及企業社群行銷講師",
+];
+
+/** 首頁主視覺下方的服務項目膠囊標籤——目前正式上線的真實內容，一字不漏搬過來。 */
+export const LOCAL_PROFILE_SERVICES: { label: string; href: string }[] = [
+  { label: "短影音企劃製作", href: "/works/content/creative_concepts" },
+  { label: "品牌內容行銷", href: "/works/brand_commercial" },
+  { label: "商業廣告素材", href: "/works/content/commercial_ads" },
+  { label: "人物日常紀實", href: "/works/content/lifestyle" },
+  { label: "公共議題溝通", href: "/works/public_affairs" },
+  { label: "企業講座與課程", href: "https://dohuidiary.pocketsite.app/" },
 ];

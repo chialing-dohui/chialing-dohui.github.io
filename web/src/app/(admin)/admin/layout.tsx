@@ -25,6 +25,7 @@ const NAV_ITEMS = [
   { href: "/admin/categories", label: "產業分類管理" },
   { href: "/admin/content-types", label: "內容類型管理" },
   { href: "/admin/clients", label: "業主管理" },
+  { href: "/admin/courses", label: "課程與講座管理" },
   { href: "/admin/profile", label: "個人品牌管理／ABOUT ME" },
   { href: "/admin/settings", label: "網站設定" },
 ];

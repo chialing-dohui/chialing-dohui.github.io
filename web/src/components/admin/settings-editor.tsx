@@ -10,6 +10,7 @@ function emptySettings(): SiteSettings {
   const now = new Date().toISOString();
   return {
     id: SITE_SETTINGS_ID,
+    nav_courses_label: "2027 課程與講座",
     announcement_enabled: true,
     announcement_text: "",
     announcement_url: "",
@@ -21,6 +22,10 @@ function emptySettings(): SiteSettings {
     latest_display_count: 8,
     contact_intro_text: "",
     contact_tags: [],
+    corporate_section_enabled: true,
+    corporate_service_name: "企業內訓・團體工作坊・講座邀約",
+    corporate_contact_email: "",
+    corporate_button_text: "合作洽詢 →",
     status: "published",
     created_at: now,
     updated_at: now,
@@ -80,6 +85,17 @@ export function SettingsEditor({ initialSettings }: { initialSettings: SiteSetti
       {message && (
         <p className={`text-xs ${message.type === "ok" ? "text-green-700" : "text-red-600"}`}>{message.text}</p>
       )}
+
+      <section className="space-y-3 rounded border border-deep-blue/10 p-4">
+        <h2 className="text-sm font-bold text-deep-blue">導覽列</h2>
+        <Field label="「課程與講座」導覽項目文字（例如換年份時在這裡改，不需要改程式碼）">
+          <input
+            className={inputClass}
+            value={settings.nav_courses_label}
+            onChange={(e) => set("nav_courses_label", e.target.value)}
+          />
+        </Field>
+      </section>
 
       <section className="space-y-3 rounded border border-deep-blue/10 p-4">
         <h2 className="text-sm font-bold text-deep-blue">課程招生公告（首頁最上方橫幅）</h2>
@@ -173,6 +189,39 @@ export function SettingsEditor({ initialSettings }: { initialSettings: SiteSetti
             className={inputClass}
             value={settings.contact_threads_url ?? ""}
             onChange={(e) => set("contact_threads_url", e.target.value)}
+          />
+        </Field>
+      </section>
+
+      <section className="space-y-3 rounded border border-deep-blue/10 p-4">
+        <h2 className="text-sm font-bold text-deep-blue">企業講座與合作洽詢（COURSES &amp; WORKSHOPS 區塊下方）</h2>
+        <label className="flex items-center gap-2 text-xs text-deep-blue/60">
+          <input
+            type="checkbox"
+            checked={settings.corporate_section_enabled}
+            onChange={(e) => set("corporate_section_enabled", e.target.checked)}
+          />
+          顯示企業講座區塊
+        </label>
+        <Field label="服務名稱">
+          <input
+            className={inputClass}
+            value={settings.corporate_service_name ?? ""}
+            onChange={(e) => set("corporate_service_name", e.target.value)}
+          />
+        </Field>
+        <Field label="合作洽詢收件 Email（只用來產生郵件連結，不會顯示在前台）">
+          <input
+            className={inputClass}
+            value={settings.corporate_contact_email ?? ""}
+            onChange={(e) => set("corporate_contact_email", e.target.value)}
+          />
+        </Field>
+        <Field label="按鈕文字">
+          <input
+            className={inputClass}
+            value={settings.corporate_button_text ?? ""}
+            onChange={(e) => set("corporate_button_text", e.target.value)}
           />
         </Field>
       </section>

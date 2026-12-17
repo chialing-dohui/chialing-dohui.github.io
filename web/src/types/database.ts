@@ -189,8 +189,20 @@ export interface ProfileAward {
   updated_at: string;
 }
 
+export interface ProfileService {
+  id: string;
+  profile_id: string;
+  label: string;
+  href: string;
+  sort_order: number;
+  is_visible: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SiteSettings {
   id: string;
+  nav_courses_label: string;
   announcement_enabled: boolean;
   announcement_text: string | null;
   announcement_url: string | null;
@@ -202,7 +214,44 @@ export interface SiteSettings {
   latest_display_count: number;
   contact_intro_text: string | null;
   contact_tags: string[];
+  corporate_section_enabled: boolean;
+  corporate_service_name: string | null;
+  corporate_contact_email: string | null;
+  corporate_button_text: string | null;
   status: ContentStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export type EnrollmentStatus = "open" | "full" | "closed";
+export type CourseStatus = "draft" | "published" | "hidden";
+
+export interface Course {
+  id: string;
+  name: string;
+  subtitle: string | null;
+  description: string | null;
+  cover_image_url: string | null;
+  price_label: string | null;
+  signup_url: string;
+  enrollment_status: EnrollmentStatus;
+  sort_order: number;
+  status: CourseStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CourseSession {
+  id: string;
+  course_id: string;
+  session_date: string;
+  start_time: string;
+  end_time: string;
+  city: string;
+  venue_name: string | null;
+  venue_address: string | null;
+  enrollment_status: EnrollmentStatus;
+  is_public: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -244,6 +293,9 @@ export interface Database {
       profile_awards: { Row: ProfileAward; Insert: Partial<ProfileAward>; Update: Partial<ProfileAward> };
       site_settings: { Row: SiteSettings; Insert: Partial<SiteSettings>; Update: Partial<SiteSettings> };
       clients: { Row: Client; Insert: Partial<Client>; Update: Partial<Client> };
+      courses: { Row: Course; Insert: Partial<Course>; Update: Partial<Course> };
+      course_sessions: { Row: CourseSession; Insert: Partial<CourseSession>; Update: Partial<CourseSession> };
+      profile_services: { Row: ProfileService; Insert: Partial<ProfileService>; Update: Partial<ProfileService> };
     };
   };
 }

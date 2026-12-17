@@ -939,3 +939,232 @@ where not exists (
     and name = '短影音人氣獎 第一名'
     and organizer = 'LEXUS'
 );
+
+-- ============================================================================
+-- 0014_courses.sql
+-- ============================================================================
+
+-- 課程狀態分三種（草稿／公開／隱藏），跟其他資料表常見的「草稿／已發布」
+-- 兩種不同——隱藏是「曾經發布過、現在想暫時下架但保留資料」的狀態，前台
+-- 只顯示 status = 'published' 的課程，draft 跟 hidden 對前台訪客而言是
+-- 一樣看不到，差別只在後台列表方便您分辨「還沒做完」跟「做完了先關掉」。
+--
+-- 招生狀態（enrollment_status）課程、場次各自獨立一份，課程本身的這一份
+-- 對應卡片上方「現正開課中／名額已滿」這種整體標示；場次的這一份是給個別
+-- 場次單獨額滿、但同一門課其他場次還在招生時使用。
+--
+-- 套用順序：請在 0001～0013 都執行完之後，最後執行這份檔案。
+-- ============================================================================
+
+create table if not exists courses (
+  id uuid primary key default gen_random_uuid(),
+
+  name text not null,
+  subtitle text,
+  description text,
+  cover_image_url text,
+  price_label text,                    -- 自由文字，例如「NT$2,499」（選填，留空就不顯示費用）
+  signup_url text not null default 'https://dohuidiary.pocketsite.app/',
+  enrollment_status text not null default 'open' check (enrollment_status in ('open', 'full', 'closed')),
+
+  sort_order int not null default 0,
+  status text not null default 'draft' check (status in ('draft', 'published', 'hidden')),
+
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_courses_sort on courses(sort_order);
+
+drop trigger if exists trg_courses_updated_at on courses;
+create trigger trg_courses_updated_at
+  before update on courses
+  for each row execute function set_updated_at();
+
+create table if not exists course_sessions (
+  id uuid primary key default gen_random_uuid(),
+  course_id uuid not null references courses(id) on delete cascade,
+
+  session_date date not null,
+  start_time time not null,
+  end_time time not null,
+  city text not null,
+  venue_name text,                     -- 留空時前台顯示「場地待公布」，不捏造地點
+  venue_address text,                  -- 選填：地址或交通資訊（例如「靠近行天宮站」），不是強制的完整門牌地址
+  enrollment_status text not null default 'open' check (enrollment_status in ('open', 'full', 'closed')),
+  is_public boolean not null default true,
+
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_course_sessions_course on course_sessions(course_id, session_date);
+
+drop trigger if exists trg_course_sessions_updated_at on course_sessions;
+create trigger trg_course_sessions_updated_at
+  before update on course_sessions
+  for each row execute function set_updated_at();
+
+-- ----------------------------------------------------------------------------
+-- RLS：訪客只看得到「已發布」課程，以及掛在已發布課程底下「公開」的場次；
+-- 登入的管理者（草稿/隱藏/非公開場次也看得到）可以新增/編輯/刪除/排序/切換狀態。
+-- 「已過期場次」不在這裡用資料庫時間判斷隱藏——前台用瀏覽器當下的台灣時間
+-- 判斷並篩選，資料庫本身不內建時區轉換，避免 UTC／台灣時間早晚8小時的
+-- 誤差造成場次提早或延後一天消失。
+-- ----------------------------------------------------------------------------
+alter table courses enable row level security;
+alter table course_sessions enable row level security;
+
+create policy "courses_public_read" on courses
+  for select using (auth.role() = 'authenticated' or status = 'published');
+
+create policy "courses_admin_write" on courses
+  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+
+create policy "course_sessions_public_read" on course_sessions
+  for select using (
+    auth.role() = 'authenticated'
+    or (
+      is_public = true
+      and exists (select 1 from courses c where c.id = course_sessions.course_id and c.status = 'published')
+    )
+  );
+
+create policy "course_sessions_admin_write" on course_sessions
+  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+
+-- ----------------------------------------------------------------------------
+-- GRANT（見 0009_api_grants.sql 的說明——RLS 之外，PostgREST 還需要這一層）
+-- ----------------------------------------------------------------------------
+grant select on courses to anon;
+grant select, insert, update, delete on courses to authenticated;
+grant select, insert, update, delete on courses to service_role;
+
+grant select on course_sessions to anon;
+grant select, insert, update, delete on course_sessions to authenticated;
+grant select, insert, update, delete on course_sessions to service_role;
+
+-- ----------------------------------------------------------------------------
+-- site_settings 新增「企業內訓／合作洽詢」區塊設定（沿用既有單列設定表，
+-- 不另外建表）；Email 只用來產生 mailto 連結，不會顯示在前台頁面文字裡。
+-- ----------------------------------------------------------------------------
+alter table site_settings add column if not exists corporate_section_enabled boolean not null default true;
+alter table site_settings add column if not exists corporate_service_name text;
+alter table site_settings add column if not exists corporate_contact_email text;
+alter table site_settings add column if not exists corporate_button_text text;
+
+update site_settings set
+  corporate_service_name = coalesce(corporate_service_name, '企業內訓・團體工作坊・講座邀約'),
+  corporate_contact_email = coalesce(corporate_contact_email, 'chialing@pluszeroplanet.tw'),
+  corporate_button_text = coalesce(corporate_button_text, '合作洽詢 →')
+where id = '00000000-0000-0000-0000-000000000002';
+
+-- ----------------------------------------------------------------------------
+-- 種子資料：目前真實開課中的課程與場次（已於 2026-12-17 跟
+-- https://dohuidiary.pocketsite.app/ 課程網站逐筆核對日期／時間／場地／
+-- 招生狀態，確認無誤後才匯入；場地只記錄課程網站上公開的「大致位置」
+-- 說明文字，沒有捏造完整門牌地址）。用 where not exists 確保這份
+-- migration 可以安全重複執行。
+-- ----------------------------------------------------------------------------
+insert into courses (name, subtitle, description, price_label, signup_url, enrollment_status, sort_order, status)
+select
+  '手機剪輯實體課',
+  '4 小時，從 0 開始完成你的第一支短影音',
+  '完全不會剪片、想學習手機剪輯、想透過短影音參與社會議題，或希望自己製作短影音的人都適合參加。',
+  'NT$2,499',
+  'https://dohuidiary.pocketsite.app/',
+  'open',
+  0,
+  'published'
+where not exists (select 1 from courses where name = '手機剪輯實體課');
+
+insert into course_sessions (course_id, session_date, start_time, end_time, city, venue_name, enrollment_status, is_public)
+select c.id, s.session_date, s.start_time, s.end_time, s.city, s.venue_name, 'open', true
+from courses c
+cross join (
+  values
+    ('2027-02-13'::date, '13:00'::time, '17:00'::time, '台北', '行天宮站附近'),
+    ('2027-02-21'::date, '13:00'::time, '17:00'::time, '台北', '行天宮站附近'),
+    ('2027-02-28'::date, '13:00'::time, '17:00'::time, '高雄', '駁二')
+) as s(session_date, start_time, end_time, city, venue_name)
+where c.name = '手機剪輯實體課'
+  and not exists (
+    select 1 from course_sessions existing
+    where existing.course_id = c.id and existing.session_date = s.session_date and existing.city = s.city
+  );
+
+-- ============================================================================
+-- 0015_profile_services.sql
+-- ============================================================================
+
+--    這個項目的文字由後台管理，方便之後年份更新時不需要改程式碼或重新部署。
+--
+-- 套用順序：請在 0001～0014 都執行完之後，最後執行這份檔案。
+-- ============================================================================
+
+create table if not exists profile_services (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references site_profile(id) on delete cascade,
+  label text not null,
+  href text not null,
+  sort_order int not null default 0,
+  is_visible boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_profile_services_profile on profile_services(profile_id, sort_order);
+
+drop trigger if exists trg_profile_services_updated_at on profile_services;
+create trigger trg_profile_services_updated_at
+  before update on profile_services
+  for each row execute function set_updated_at();
+
+alter table profile_services enable row level security;
+
+create policy "profile_services_public_read" on profile_services
+  for select using (
+    auth.role() = 'authenticated'
+    or (
+      is_visible = true
+      and exists (select 1 from site_profile p where p.id = profile_services.profile_id and p.status = 'published')
+    )
+  );
+
+create policy "profile_services_admin_write" on profile_services
+  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+
+grant select on profile_services to anon;
+grant select, insert, update, delete on profile_services to authenticated;
+grant select, insert, update, delete on profile_services to service_role;
+
+-- ----------------------------------------------------------------------------
+-- 種子資料：目前首頁主視覺下方真實使用的六個服務項目（原樣搬過來，連結不變）。
+-- ----------------------------------------------------------------------------
+insert into profile_services (profile_id, label, href, sort_order, is_visible)
+select '00000000-0000-0000-0000-000000000001', v.label, v.href, v.sort_order, true
+from (
+  values
+    ('短影音企劃製作', '/works/content/creative_concepts', 0),
+    ('品牌內容行銷', '/works/brand_commercial', 1),
+    ('商業廣告素材', '/works/content/commercial_ads', 2),
+    ('人物日常紀實', '/works/content/lifestyle', 3),
+    ('公共議題溝通', '/works/public_affairs', 4),
+    ('企業講座與課程', 'https://dohuidiary.pocketsite.app/', 5)
+) as v(label, href, sort_order)
+where not exists (
+  select 1 from profile_services
+  where profile_id = '00000000-0000-0000-0000-000000000001' and label = v.label
+);
+
+-- ----------------------------------------------------------------------------
+-- 職稱文字更新（首頁主視覺下方與 ABOUT ME 共用同一個欄位）。
+-- ----------------------------------------------------------------------------
+update site_profile
+set title_primary = '短影音編導｜創意企劃｜內容策略｜後製剪輯'
+where id = '00000000-0000-0000-0000-000000000001';
+
+-- ----------------------------------------------------------------------------
+-- 導覽列「課程與講座」項目文字，由後台管理（方便未來更新年份，不需要改程式碼）。
+-- ----------------------------------------------------------------------------
+alter table site_settings add column if not exists nav_courses_label text not null default '2027 課程與講座';

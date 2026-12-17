@@ -12,6 +12,7 @@ import { ClientCard } from "@/components/works/client-card";
 import { ContentTypeCard } from "@/components/works/content-type-card";
 import { WorkCard } from "@/components/works/work-card";
 import { AboutMeSection } from "@/components/about/about-me-section";
+import { CoursesWorkshopsSection } from "@/components/courses/courses-workshops-section";
 import { buildWorkItemListJsonLd, SITE } from "@/lib/seo";
 import {
   CATEGORY_GRID_CLASS,
@@ -29,27 +30,15 @@ import type { Category, ContentType } from "@/types/database";
 type HomeWorksSortMode = "views" | "latest";
 
 /**
- * Hero 下方六項服務資訊，點擊導向對應的作品篩選結果（沿用既有的產業／內容類型
- * 分類系統，不新增「服務」這一套第四分類，也不幫每支作品加「負責項目」欄位）。
- * 「企業講座與課程」導向現有課程網站。
- */
-const HERO_SERVICES: { label: string; href: string }[] = [
-  { label: "短影音企劃製作", href: "/works/content/creative_concepts" },
-  { label: "品牌內容行銷", href: "/works/brand_commercial" },
-  { label: "商業廣告素材", href: "/works/content/commercial_ads" },
-  { label: "人物日常紀實", href: "/works/content/lifestyle" },
-  { label: "公共議題溝通", href: "/works/public_affairs" },
-  { label: "企業講座與課程", href: "https://dohuidiary.pocketsite.app/" },
-];
-
-/**
  * 首頁主要內容——改成 Client Component 是因為要讀取 <LiveDataProvider> 的即時資料
  * （見 lib/live-data-context.tsx）：進站當下先用建置階段的種子畫面，掛載後立刻
  * 換成 Supabase 的最新內容，後台發布後訪客重新整理即可看到，不需要重新部署。
  */
 export function HomeContent() {
   const { bundle } = useLiveData();
-  const { works, categories, contentTypes, clients, settings } = bundle;
+  const { works, categories, contentTypes, clients, settings, profile } = bundle;
+  const heroServices = profile?.services ?? [];
+  const heroTitlePrimary = profile?.profile.title_primary ?? "短影音編導｜創意企劃｜內容策略｜後製剪輯";
   const [sortMode, setSortMode] = useState<HomeWorksSortMode>("views");
 
   // 首頁 WORKS 區塊桌機最多8欄×2排＝16支，後台「顯示支數」設定仍然有效，
@@ -104,24 +93,24 @@ export function HomeContent() {
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-deep-blue/70 sm:text-sm">
             {SITE.jobTitle}
           </p>
-          <p className="text-sm font-medium text-deep-blue/80">短影音導演・創意企劃・內容策略</p>
+          <p className="text-sm font-medium text-deep-blue/80">{heroTitlePrimary}</p>
 
           <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {HERO_SERVICES.map((s) =>
+            {heroServices.map((s) =>
               s.href.startsWith("http") ? (
                 <a
-                  key={s.label}
+                  key={s.id}
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackEvent("course_signup_click", { source: "home_hero" })}
+                  onClick={() => trackEvent("service_tag_click", { label: s.label, source: "home_hero" })}
                   className="rounded-full border border-deep-blue/30 bg-ice-blue/40 px-2.5 py-1 font-mono text-[11px] font-medium text-deep-blue/80 transition hover:border-deep-blue hover:bg-ice-blue/70"
                 >
                   {s.label}
                 </a>
               ) : (
                 <Link
-                  key={s.label}
+                  key={s.id}
                   href={s.href}
                   className="rounded-full border border-deep-blue/30 bg-ice-blue/40 px-2.5 py-1 font-mono text-[11px] font-medium text-deep-blue/80 transition hover:border-deep-blue hover:bg-ice-blue/70"
                 >
@@ -301,6 +290,9 @@ export function HomeContent() {
         資料、資料庫欄位、特殊企劃架構與後台管理功能完全保留，日後可視需求重新開放）。
         見 PROJECT_PLAN.md 第14.7節。
       */}
+
+      {/* 5｜COURSES & WORKSHOPS——放在 BROWSE BY CLIENT 下方、ABOUT ME 上方，資料來自後台「課程與講座管理」 */}
+      <CoursesWorkshopsSection />
 
       {/* 6｜About Me——內容與 /about 獨立頁共用同一份資料（見 lib/profile-data.ts） */}
       <section id="about" className="scroll-mt-24">

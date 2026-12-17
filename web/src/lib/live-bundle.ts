@@ -5,9 +5,12 @@ import type {
   Category,
   Client as ClientRow,
   ContentType,
+  Course,
+  CourseSession,
   ProfileAward,
   ProfileCase,
   ProfileExperience,
+  ProfileService,
   SiteProfile,
   SiteSettings,
   Work,
@@ -15,6 +18,7 @@ import type {
 } from "@/types/database";
 import type { ClientSummary } from "@/lib/works-data";
 import type { AboutProfile } from "@/lib/profile-data";
+import type { CourseWithSessions } from "@/lib/courses-data";
 
 export interface LiveBundle {
   works: Work[];
@@ -25,6 +29,7 @@ export interface LiveBundle {
   workOutcomes: Record<string, WorkOutcome[]>;
   settings: SiteSettings | null;
   profile: AboutProfile | null;
+  courses: CourseWithSessions[];
 }
 
 /**
@@ -68,6 +73,9 @@ export async function fetchLiveBundle(): Promise<{ patch: Partial<LiveBundle>; f
     cases,
     experience,
     awards,
+    services,
+    courseRows,
+    courseSessionRows,
   ] = await Promise.all([
       safe("works", async () => {
         const { data, error } = await supabase.from("works").select("*").eq("status", "published").limit(500);
@@ -155,6 +163,31 @@ export async function fetchLiveBundle(): Promise<{ patch: Partial<LiveBundle>; f
         if (error) throw error;
         return (data ?? []) as ProfileAward[];
       }),
+      safe("profile_services", async () => {
+        const { data, error } = await supabase
+          .from("profile_services")
+          .select("*")
+          .eq("profile_id", PROFILE_ID)
+          .eq("is_visible", true)
+          .order("sort_order");
+        if (error) throw error;
+        return (data ?? []) as ProfileService[];
+      }),
+      safe("courses", async () => {
+        const { data, error } = await supabase.from("courses").select("*").eq("status", "published").order("sort_order");
+        if (error) throw error;
+        return (data ?? []) as Course[];
+      }),
+      safe("course_sessions", async () => {
+        const { data, error } = await supabase
+          .from("course_sessions")
+          .select("*")
+          .eq("is_public", true)
+          .order("session_date")
+          .order("start_time");
+        if (error) throw error;
+        return (data ?? []) as CourseSession[];
+      }),
     ]);
 
   const patch: Partial<LiveBundle> = {};
@@ -210,7 +243,21 @@ export async function fetchLiveBundle(): Promise<{ patch: Partial<LiveBundle>; f
     // awards 獨立判斷：profile_awards 這張表是後來才新增的，如果還沒執行對應的
     // migration（表不存在），讓它安全退回空陣列就好，不要因為這一張新表還沒
     // 就緒，連帶卡住「主文／代表案例／經歷」這三張早就存在的表的即時更新。
-    patch.profile = profile ? { profile, cases, experience, awards: awards ?? [] } : null;
+    patch.profile = profile ? { profile, cases, experience, awards: awards ?? [], services: services ?? [] } : null;
+  }
+
+  // courses／course_sessions 是兩張獨立的表，但要湊成一份「課程＋底下場次」的
+  // 結構才有意義，所以要兩張都成功讀到才整批替換；跟 awards 一樣是後來才新增
+  // 的功能，任一張表讀取失敗（例如 migration 尚未套用）就維持畫面原本顯示的
+  // 內容不變，不會影響其他已經成功的資料。
+  if (courseRows !== undefined && courseSessionRows !== undefined) {
+    const sessionsByCourse = new Map<string, CourseSession[]>();
+    for (const session of courseSessionRows) {
+      const list = sessionsByCourse.get(session.course_id) ?? [];
+      list.push(session);
+      sessionsByCourse.set(session.course_id, list);
+    }
+    patch.courses = courseRows.map((course) => ({ ...course, sessions: sessionsByCourse.get(course.id) ?? [] }));
   }
 
   return { patch, failedTables };

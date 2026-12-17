@@ -7,7 +7,8 @@ import { resizeImageForUpload } from "@/lib/image-resize";
 import { PROFILE_ID } from "@/lib/profile-constants";
 import { AboutMeSection } from "@/components/about/about-me-section";
 import { AwardsEditor } from "@/components/admin/awards-editor";
-import type { ContentStatus, ProfileAward, ProfileCase, ProfileExperience, SiteProfile } from "@/types/database";
+import { ServicesEditor } from "@/components/admin/services-editor";
+import type { ContentStatus, ProfileAward, ProfileCase, ProfileExperience, ProfileService, SiteProfile } from "@/types/database";
 
 type EditableCase = { key: string; label: string };
 type EditableExperience = { key: string; content: string };
@@ -47,11 +48,13 @@ export function ProfileEditor({
   initialCases,
   initialExperience,
   initialAwards,
+  initialServices,
 }: {
   initialProfile: SiteProfile | null;
   initialCases: ProfileCase[];
   initialExperience: ProfileExperience[];
   initialAwards: ProfileAward[];
+  initialServices: ProfileService[];
 }) {
   const [profile, setProfile] = useState<SiteProfile>(initialProfile ?? emptyProfile());
   const [cases, setCases] = useState<EditableCase[]>(
@@ -345,6 +348,9 @@ export function ProfileEditor({
 
         {/* 獲獎紀錄——逐列獨立儲存，不綁在下方的「儲存草稿／發布」按鈕上 */}
         <AwardsEditor initialAwards={initialAwards} />
+
+        {/* 首頁主視覺下方的服務項目標籤——逐列獨立儲存，同樣不綁在下方按鈕上 */}
+        <ServicesEditor initialServices={initialServices} />
 
         <div className="flex gap-2 pt-2">
           <button

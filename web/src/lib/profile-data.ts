@@ -4,9 +4,10 @@ import {
   LOCAL_PROFILE,
   LOCAL_PROFILE_CASES,
   LOCAL_PROFILE_EXPERIENCE,
+  LOCAL_PROFILE_SERVICES,
 } from "@/lib/data/local-profile";
 import { PROFILE_ID } from "@/lib/profile-constants";
-import type { ProfileAward, ProfileCase, ProfileExperience, SiteProfile } from "@/types/database";
+import type { ProfileAward, ProfileCase, ProfileExperience, ProfileService, SiteProfile } from "@/types/database";
 
 export { PROFILE_ID };
 
@@ -15,6 +16,7 @@ export interface AboutProfile {
   cases: ProfileCase[];
   experience: ProfileExperience[];
   awards: ProfileAward[];
+  services: ProfileService[];
 }
 
 function localFallback(): AboutProfile {
@@ -50,6 +52,16 @@ function localFallback(): AboutProfile {
     // 獲獎紀錄完全由 Supabase 的 profile_awards 表管理，本機備援模式沒有對應
     // 的寫死資料可用，寧可顯示「沒有獎項」也不要編造內容。
     awards: [],
+    services: LOCAL_PROFILE_SERVICES.map((s, i) => ({
+      id: `local-service-${i}`,
+      profile_id: PROFILE_ID,
+      label: s.label,
+      href: s.href,
+      sort_order: i,
+      is_visible: true,
+      created_at: now,
+      updated_at: now,
+    })),
   };
 }
 
@@ -70,11 +82,17 @@ export async function getAboutProfile(): Promise<{ data: AboutProfile; source: "
         .maybeSingle<SiteProfile>();
 
       if (profile) {
-        const [{ data: cases }, { data: experience }, { data: awards }] = await Promise.all([
+        const [{ data: cases }, { data: experience }, { data: awards }, { data: services }] = await Promise.all([
           supabase.from("profile_cases").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
           supabase.from("profile_experience").select("*").eq("profile_id", PROFILE_ID).order("sort_order"),
           supabase
             .from("profile_awards")
+            .select("*")
+            .eq("profile_id", PROFILE_ID)
+            .eq("is_visible", true)
+            .order("sort_order"),
+          supabase
+            .from("profile_services")
             .select("*")
             .eq("profile_id", PROFILE_ID)
             .eq("is_visible", true)
@@ -86,6 +104,7 @@ export async function getAboutProfile(): Promise<{ data: AboutProfile; source: "
             cases: (cases ?? []) as ProfileCase[],
             experience: (experience ?? []) as ProfileExperience[],
             awards: (awards ?? []) as ProfileAward[],
+            services: (services ?? []) as ProfileService[],
           },
           source: "supabase",
         };

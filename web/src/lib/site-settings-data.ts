@@ -14,6 +14,7 @@ export { SITE_SETTINGS_ID };
 function localFallback(): SiteSettings {
   return {
     id: SITE_SETTINGS_ID,
+    nav_courses_label: "2027 課程與講座",
     announcement_enabled: true,
     announcement_text: "✦ 2027短影音課程 北中南開課中! →",
     announcement_url: "https://dohuidiary.pocketsite.app/",
@@ -25,6 +26,10 @@ function localFallback(): SiteSettings {
     latest_display_count: 8,
     contact_intro_text: "歡迎短影音製作、品牌行銷、內容企劃與企業培訓合作。",
     contact_tags: ["短影音專案", "長期社群合作", "品牌行銷與創意業配", "商業廣告製作", "公共議題企劃", "企業培訓與講座"],
+    corporate_section_enabled: true,
+    corporate_service_name: "企業內訓・團體工作坊・講座邀約",
+    corporate_contact_email: "chialing@pluszeroplanet.tw",
+    corporate_button_text: "合作洽詢 →",
     status: "published",
     created_at: "",
     updated_at: "",

@@ -31,6 +31,7 @@ const TITLE_ASSETS = {
   latest: { src: "/images/titles/title-latest.png", width: 1698, height: 173, text: "LATEST WORKS" },
   featured: { src: "/images/titles/title-featured.png", width: 2313, height: 216, text: "FEATURED PROJECTS" },
   special: { src: "/images/titles/title-special.png", width: 2075, height: 216, text: "SPECIAL PROJECTS" },
+  courses: { src: "/images/titles/title-courses.png", width: 2274, height: 173, text: "COURSES & WORKSHOPS" },
   about: { src: "/images/titles/title-about.png", width: 1217, height: 173, text: "ABOUT ME" },
   contact: { src: "/images/titles/title-contact.png", width: 2546, height: 173, text: "LET'S WORK TOGETHER" },
 } as const;

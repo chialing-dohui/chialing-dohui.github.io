@@ -13,6 +13,7 @@ import {
 } from "@/lib/works-data";
 import { getAboutProfile } from "@/lib/profile-data";
 import { getSiteSettings } from "@/lib/site-settings-data";
+import { getCourses } from "@/lib/courses-data";
 import type { LiveBundle } from "@/lib/live-bundle";
 
 /**
@@ -22,16 +23,18 @@ import type { LiveBundle } from "@/lib/live-bundle";
  * 顯示在正式網站上。
  */
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [works, categories, contentTypes, clients, workTags, workOutcomes, settings, profile] = await Promise.all([
-    getAllWorks(),
-    getCategories(),
-    getContentTypes(),
-    getClients(),
-    getAllWorkTags(),
-    getAllWorkOutcomes(),
-    getSiteSettings(),
-    getAboutProfile(),
-  ]);
+  const [works, categories, contentTypes, clients, workTags, workOutcomes, settings, profile, courses] =
+    await Promise.all([
+      getAllWorks(),
+      getCategories(),
+      getContentTypes(),
+      getClients(),
+      getAllWorkTags(),
+      getAllWorkOutcomes(),
+      getSiteSettings(),
+      getAboutProfile(),
+      getCourses(),
+    ]);
 
   const seed: LiveBundle = {
     works: works.works,
@@ -42,6 +45,7 @@ export default async function PublicLayout({ children }: { children: React.React
     workOutcomes,
     settings: settings.settings,
     profile: profile.data,
+    courses: courses.data,
   };
 
   return (

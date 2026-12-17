@@ -1208,3 +1208,25 @@ GitHub Pages 只能放純靜態檔案，沒有 Node.js 伺服器。原本的程�
 - [ ] 後台登入與作品/分類/業主/個人品牌 CRUD 實測（需您用正式帳密在正式網址測試，安全規則下我不會輸入您的密碼）
 - [ ] 執行 `0013_profile_awards.sql` 後，確認 ABOUT ME 頁面正確顯示獎項
 - [ ] 設定 GA4 Measurement ID 後，確認瀏覽器開發者工具能看到 `page_view`/自訂事件送出
+
+## 27. 分類卡片UI優化（2026-12-18）
+
+完整過程記錄於 `DEVELOPMENT_LOG.md`「第二十四輪」。重點摘要：移除BROWSE BY INDUSTRY／CONTENT卡片的裝飾性圖示，三種分類卡片改用跟作品卡片標籤一致的三色（藍/杏橘/紫）區分，修正手機版卡片因文字換行造成同排高度不一致的問題，BROWSE BY INDUSTRY手機版改為2欄。
+
+## 28. COURSES & WORKSHOPS課程區塊／導覽列精簡／首頁職稱與服務標籤納入後台（2026-12-18）
+
+完整過程記錄於 `DEVELOPMENT_LOG.md`「第二十五輪」。重點摘要：
+
+- 新增 `courses`／`course_sessions` 資料表（一門課程可掛多個開課場次），首頁新增COURSES & WORKSHOPS區塊（放在BROWSE BY CLIENT下方、ABOUT ME上方）＋後台「課程與講座管理」完整CRUD；場次日期統一顯示完整年份`YYYY/MM/DD（星期）`格式、24小時制、星期自動計算、依日期排序、過期/隱藏場次不顯示但保留資料。
+- 企業內訓／合作洽詢橫幅獨立於課程是否存在顯示，`mailto:`連結用的Email不顯示在前台文字裡。
+- 導覽列從六項精簡為「作品集／{年份}課程與講座／關於我／聯絡」四項，拿掉的四個產業分類連結仍可從首頁BROWSE BY INDUSTRY進入；「課程與講座」文字由後台可編輯，方便未來年份更動。
+- 首頁主視覺下方職稱文字改為直接讀取`site_profile.title_primary`（跟ABOUT ME共用同一欄位，不再各自維護），服務標籤改為新資料表`profile_services`＋後台逐列CRUD，拿掉程式碼裡的寫死陣列。
+- **尚待您執行**：[0014_courses.sql](supabase/migrations/0014_courses.sql)、[0015_profile_services.sql](supabase/migrations/0015_profile_services.sql)（依序執行）；執行前這些新功能會安全地不顯示，不影響其他既有功能。
+
+### 28.1 回歸測試清單
+
+- [x] `npx tsc --noEmit`／`npm run lint`／`npm run build`／`STATIC_EXPORT=true npm run build` 皆通過
+- [x] `node scripts/check-schema.mjs` 正確顯示 `courses`／`course_sessions`／`profile_services`／`site_settings`新欄位尚未建立
+- [x] 本機靜態匯出＋瀏覽器實測桌機／375px手機：職稱文字與ABOUT ME同步、導覽列四項與手機選單正確、COURSES & WORKSHOPS在資料表不存在時正確不顯示（不是破版或報錯）、其餘首頁區塊不受影響
+- [ ] 執行兩份migration後，用正式帳密登入後台，測試課程/場次/服務標籤/企業講座設定的新增編輯刪除
+- [ ] 正式網站確認COURSES & WORKSHOPS卡片、合作洽詢按鈕、新版導覽列實際顯示正常
