@@ -1,33 +1,20 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Sparkle } from "@/components/ui/sparkle";
-import { RetroRankingWindow } from "@/components/ui/retro-ranking-window";
 import { SectionTitle } from "@/components/ui/section-title";
 import { CategoryCard } from "@/components/works/category-card";
 import { ClientCard } from "@/components/works/client-card";
 import { ContentTypeCard } from "@/components/works/content-type-card";
-import { WorkCard } from "@/components/works/work-card";
 import { AboutMeSection } from "@/components/about/about-me-section";
 import { CoursesWorkshopsSection } from "@/components/courses/courses-workshops-section";
-import { buildWorkItemListJsonLd, SITE } from "@/lib/seo";
-import {
-  CATEGORY_GRID_CLASS,
-  CLIENT_GRID_CLASS,
-  CONTENT_TYPE_GRID_CLASS,
-  HOME_WORKS_GRID_CLASS,
-  homeWorksCardVisibilityClass,
-} from "@/lib/ui-constants";
+import { HomeWorksSection } from "@/components/home/home-works-section";
+import { SITE } from "@/lib/seo";
+import { CATEGORY_GRID_CLASS, CLIENT_GRID_CLASS, CONTENT_TYPE_GRID_CLASS } from "@/lib/ui-constants";
 import { useLiveData } from "@/lib/live-data-context";
 import { trackEvent } from "@/lib/analytics";
-import { rankingViewCount } from "@/lib/view-count";
-import { selectLatestWorks, selectRankedWorks, selectRankingLastSyncedAt } from "@/lib/works-selectors";
-import type { Category, ContentType } from "@/types/database";
-
-type HomeWorksSortMode = "views" | "latest";
 
 /**
  * 首頁主要內容——改成 Client Component 是因為要讀取 <LiveDataProvider> 的即時資料
@@ -36,30 +23,14 @@ type HomeWorksSortMode = "views" | "latest";
  */
 export function HomeContent() {
   const { bundle } = useLiveData();
-  const { works, categories, contentTypes, clients, settings, profile } = bundle;
+  const { categories, contentTypes, clients, profile } = bundle;
   const heroServices = profile?.services ?? [];
   const heroTitlePrimary = profile?.profile.title_primary ?? "短影音編導｜創意企劃｜內容策略｜後製剪輯";
-  const [sortMode, setSortMode] = useState<HomeWorksSortMode>("views");
-
-  // 首頁 WORKS 區塊桌機最多8欄×2排＝16支，後台「顯示支數」設定仍然有效，
-  // 但做為預覽區塊的上限不超過這個版面設計值；完整清單在 /works 頁。
-  const previewLimit = Math.min(settings?.ranking_display_count ?? 16, 16);
-  const rankedWorks = selectRankedWorks(works, previewLimit);
-  const latestWorks = selectLatestWorks(works, previewLimit);
-  const displayedWorks = sortMode === "views" ? rankedWorks : latestWorks;
-
-  const categoryById = new Map(categories.map((c: Category) => [c.id, c]));
-  const categoryOf = (categoryId: string | null) => (categoryId ? categoryById.get(categoryId) : undefined);
-
-  const contentTypeById = new Map(contentTypes.map((c: ContentType) => [c.id, c]));
-  const contentTypeOf = (id: string | null) => (id ? contentTypeById.get(id) : undefined);
 
   // 是否顯示內容類型完全依照後台「顯示」開關決定（Supabase是唯一資料來源），
   // 即使目前0支作品也要顯示入口；點進去該類型時由該頁顯示「作品陸續更新中」，
   // 不在首頁就先行隱藏空白分類。
   const visibleContentTypes = contentTypes;
-
-  const rankingLastSyncedAt = sortMode === "views" ? selectRankingLastSyncedAt(rankedWorks) : null;
 
   // BROWSE BY CLIENT 只顯示後台設定「首頁顯示」的業主；業主作品頁／篩選選單仍然用完整清單
   const homepageClients = clients.filter((c) => c.showOnHomepage);
@@ -150,81 +121,10 @@ export function HomeContent() {
       </section>
 
       {/*
-        1｜WORKS——原 REELS RANKING 與 LATEST WORKS 合併成一個區塊，用左上角
-        排序切換取代兩個獨立區塊，避免同一支作品在首頁重複出現兩次。
+        1｜WORKS——搜尋／篩選／排序整合進同一個區塊（原獨立排序按鈕已移除，
+        改用下方搜尋列裡的排序切換，見 <HomeWorksSection>）。
       */}
-      <section id="ranking" className="scroll-mt-24">
-        <RetroRankingWindow titleKey="worksHome">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-full border border-deep-blue/15 bg-white/70 p-1 text-xs">
-              {(
-                [
-                  { key: "views", label: "觀看數排序" },
-                  { key: "latest", label: "最新發布排序" },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => {
-                    setSortMode(opt.key);
-                    trackEvent("sort_toggle", { sort_mode: opt.key, source: "home_works" });
-                  }}
-                  className={`rounded-full px-3 py-1.5 font-mono font-bold transition ${
-                    sortMode === opt.key ? "bg-deep-blue text-white shadow-chrome" : "text-deep-blue/50 hover:text-deep-blue"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            <Link
-              href="/works"
-              onClick={() => trackEvent("view_all_works_click", { source: "home_works_top" })}
-              className="font-mono text-xs font-bold text-deep-blue hover:underline"
-            >
-              瀏覽全部作品 →
-            </Link>
-          </div>
-          {displayedWorks.length === 0 ? (
-            <EmptyState>目前還沒有已發佈的作品。</EmptyState>
-          ) : (
-            <>
-              <div className={HOME_WORKS_GRID_CLASS}>
-                {displayedWorks.map((work, i) => (
-                  <div key={work.id} className={homeWorksCardVisibilityClass(i)}>
-                    <WorkCard
-                      work={work}
-                      rank={sortMode === "views" && rankingViewCount(work) !== null ? i + 1 : undefined}
-                      category={categoryOf(work.category_id)}
-                      contentType={contentTypeOf(work.primary_content_type_id)}
-                    />
-                  </div>
-                ))}
-              </div>
-              {rankingLastSyncedAt && (
-                <p className="mt-3 text-right font-mono text-[11px] text-deep-blue/40">
-                  數據最後更新：{rankingLastSyncedAt}
-                </p>
-              )}
-              <div className="mt-6 flex justify-center">
-                <Link
-                  href="/works"
-                  onClick={() => trackEvent("view_all_works_click", { source: "home_works_bottom" })}
-                  className="rounded-full border-2 border-deep-blue bg-deep-blue px-6 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
-                >
-                  瀏覽全部作品 →
-                </Link>
-              </div>
-              <script
-                type="application/ld+json"
-                // eslint-disable-next-line react/no-danger
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(buildWorkItemListJsonLd(displayedWorks)) }}
-              />
-            </>
-          )}
-        </RetroRankingWindow>
-      </section>
+      <HomeWorksSection />
 
       {/*
         2｜3｜4｜三套 BROWSE 分類區塊（產業／內容類型／業主）放在同一個較窄的

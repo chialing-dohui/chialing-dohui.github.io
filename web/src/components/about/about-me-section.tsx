@@ -21,7 +21,7 @@ export function AboutMeSection({
   const Heading = as;
 
   return (
-    <RetroWindow title="about_me.txt">
+    <RetroWindow showTitleBar={false}>
       {/*
         桌機版：row 不再用 items-start（頂部對齊＋圖片欄位固定佔25%寬），改用預設的
         items-stretch，讓圖片欄位的高度自動等於右側文字欄位的實際高度，圖片本身用

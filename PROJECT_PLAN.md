@@ -1246,3 +1246,21 @@ GitHub Pages 只能放純靜態檔案，沒有 Node.js 伺服器。原本的程�
 - [x] 本機靜態匯出＋瀏覽器實測：導覽列/職稱文字/服務標籤/WORKS排行正常，COURSES & WORKSHOPS在表不存在時正確不顯示
 - [ ] 執行migration後用正式帳密登入後台測試課程/服務標籤/企業講座設定CRUD
 - [ ] 正式網站確認COURSES & WORKSHOPS卡片、企業合作洽詢按鈕、導覽列錨點、服務標籤皆正常顯示
+
+## 30. 全站Supabase／Storage管理權限統一收緊（進行中）
+
+您要求全面檢查既有14張資料表＋Storage（media儲存桶）的管理寫入權限，統一從「只判斷有沒有登入」收緊為「固定的授權管理者UID」，訪客瀏覽（作品/課程/圖片）不受影響，並提供獨立的安全性migration。已完成盤點（詳見對話紀錄），**正在等您提供Supabase後台 Authentication → Users 裡您登入帳號的User UID**才能寫出最終SQL；中途您改為優先處理下一項（31.）的需求，這項尚未完成，待您回覆UID後會繼續。
+
+## 31. 首頁WORKS搜尋篩選整合／ABOUT ME簡化（2026-12-18）
+
+完整過程記錄於 `DEVELOPMENT_LOG.md`「第二十八輪」。重點摘要：
+
+- 新增共用篩選/排序邏輯（[`works-selectors.ts`](web/src/lib/works-selectors.ts)的`filterWorks`/`sortWorks`）與共用搜尋列元件（[`works-filter-bar.tsx`](web/src/components/works/works-filter-bar.tsx)），全部作品頁與新的首頁WORKS區塊（[`home-works-section.tsx`](web/src/components/home/home-works-section.tsx)）共用同一套，確保兩處篩選結果一致。首頁搜尋針對全部已發布作品、支援多條件同時篩選＋即時更新，桌機維持8×2共16支、手機搜尋欄獨立一行，移除原本獨立的排序按鈕。點擊「瀏覽全部作品」會把目前篩選/排序帶到`/works`繼續套用。
+- ABOUT ME卡片（[`about-me-section.tsx`](web/src/components/about/about-me-section.tsx)）移除「about_me.txt」標題列與裝飾圓點（`<RetroWindow>`新增`showTitleBar`開關，預設不影響其他使用這個元件的地方如作品詳情頁），保留卡片外框、人物圖片、簡介、職稱、AWARDS。
+
+### 31.1 回歸測試清單
+
+- [x] `npx tsc --noEmit`／`npm run lint`／`STATIC_EXPORT=true npm run build`皆通過
+- [x] 本機瀏覽器實測桌機1280px／手機375px：首頁搜尋「阿苗」→1筆結果、篩選後「瀏覽全部作品」正確帶參數到/works且套用同樣結果、桌機固定16支、手機搜尋欄獨立一行無橫向溢出
+- [x] ABOUT ME桌機/手機皆正確移除標題列，排版未跑版，其餘內容（圖片/簡介/職稱/AWARDS）保留
+- [x] 確認後台管理、Supabase資料、課程與講座區塊、既有作品未受影響（本輪未改動任何資料庫/後台程式碼）

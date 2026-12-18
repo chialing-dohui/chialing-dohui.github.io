@@ -1,5 +1,5 @@
 import { compareWorksByRanking } from "@/lib/view-count";
-import type { Work } from "@/types/database";
+import type { Category, ContentType, Work } from "@/types/database";
 
 /**
  * 純函式排序/篩選邏輯，建置階段（lib/works-data.ts）與瀏覽器即時資料
@@ -46,6 +46,51 @@ export function selectRelatedWorks(works: Work[], current: Work, limit: number):
   const byDateDesc = (a: Work, b: Work) =>
     new Date(b.published_at ?? 0).getTime() - new Date(a.published_at ?? 0).getTime();
   return [...sameClient.sort(byDateDesc), ...sameContentType.sort(byDateDesc)].slice(0, limit);
+}
+
+export type WorksSortKey = "views" | "date";
+
+export interface WorksFilterState {
+  search: string;
+  categoryKey: string;
+  contentTypeKey: string;
+  clientName: string;
+}
+
+/**
+ * 首頁 WORKS 搜尋／篩選區塊與全部作品頁的 <WorksBrowser> 共用同一個篩選判斷，
+ * 確保兩處「搜尋作品名稱／產業／內容類型／業主」篩選邏輯完全一致，不會各自
+ * 維護一份、日後改一邊忘了改另一邊。只負責篩選，不負責排序（見 sortWorks）。
+ */
+export function filterWorks(
+  works: Work[],
+  categoryById: Map<string, Category>,
+  contentTypeById: Map<string, ContentType>,
+  filters: WorksFilterState
+): Work[] {
+  const term = filters.search.trim().toLowerCase();
+  return works.filter((w) => {
+    if (term && !w.title.toLowerCase().includes(term)) return false;
+    if (filters.categoryKey !== "all") {
+      const cat = w.category_id ? categoryById.get(w.category_id) : undefined;
+      if (cat?.key !== filters.categoryKey) return false;
+    }
+    if (filters.contentTypeKey !== "all") {
+      const ct = w.primary_content_type_id ? contentTypeById.get(w.primary_content_type_id) : undefined;
+      if (ct?.key !== filters.contentTypeKey) return false;
+    }
+    if (filters.clientName !== "all" && w.client_name !== filters.clientName) return false;
+    return true;
+  });
+}
+
+/** 首頁 WORKS／全部作品頁共用的排序鍵：依觀看數或依發布日期新到舊。 */
+export function sortWorks(works: Work[], sort: WorksSortKey): Work[] {
+  return [...works].sort((a, b) =>
+    sort === "views"
+      ? compareWorksByRanking(a, b)
+      : new Date(b.published_at ?? 0).getTime() - new Date(a.published_at ?? 0).getTime()
+  );
 }
 
 /** 排行榜底部「數據最後更新時間」：取榜上作品 instagram_last_synced_at 最新的一筆；全部手動輸入時回傳 null，不捏造時間。 */

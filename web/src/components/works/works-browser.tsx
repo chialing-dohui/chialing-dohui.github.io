@@ -4,12 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EmptyState } from "@/components/ui/empty-state";
 import { WorkCard } from "@/components/works/work-card";
+import { WorksFilterBar } from "@/components/works/works-filter-bar";
 import { WORK_GRID_CLASS } from "@/lib/ui-constants";
-import { compareWorksByRanking, rankingViewCount } from "@/lib/view-count";
+import { rankingViewCount } from "@/lib/view-count";
+import { filterWorks, sortWorks, type WorksSortKey } from "@/lib/works-selectors";
 import { useLiveData } from "@/lib/live-data-context";
 import { trackEvent } from "@/lib/analytics";
-
-type SortKey = "views" | "date";
 
 const PAGE_SIZE = 24;
 
@@ -75,7 +75,7 @@ export function WorksBrowser({
   const [categoryKey, setCategoryKey] = useState(paramCategory ?? initialCategoryKey);
   const [contentTypeKey, setContentTypeKey] = useState(paramContent ?? initialContentTypeKey);
   const [clientName, setClientName] = useState(paramClient ?? initialClientName);
-  const [sort, setSort] = useState<SortKey>(paramSort === "date" ? "date" : "views");
+  const [sort, setSort] = useState<WorksSortKey>(paramSort === "date" ? "date" : "views");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
@@ -93,26 +93,13 @@ export function WorksBrowser({
   };
 
   const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    let list = works.filter((w) => {
-      if (term && !w.title.toLowerCase().includes(term)) return false;
-      if (categoryKey !== "all") {
-        const cat = w.category_id ? categoryById.get(w.category_id) : undefined;
-        if (cat?.key !== categoryKey) return false;
-      }
-      if (contentTypeKey !== "all") {
-        const ct = w.primary_content_type_id ? contentTypeById.get(w.primary_content_type_id) : undefined;
-        if (ct?.key !== contentTypeKey) return false;
-      }
-      if (clientName !== "all" && w.client_name !== clientName) return false;
-      return true;
+    const matched = filterWorks(works, categoryById, contentTypeById, {
+      search,
+      categoryKey,
+      contentTypeKey,
+      clientName,
     });
-    list = [...list].sort((a, b) =>
-      sort === "views"
-        ? compareWorksByRanking(a, b)
-        : new Date(b.published_at ?? 0).getTime() - new Date(a.published_at ?? 0).getTime()
-    );
-    return list;
+    return sortWorks(matched, sort);
   }, [works, search, categoryKey, contentTypeKey, clientName, sort, categoryById, contentTypeById]);
 
   // 篩選或排序條件一變，分頁重新從第一批開始顯示
@@ -147,99 +134,39 @@ export function WorksBrowser({
 
   return (
     <div>
-      {/* 復古風格搜尋列及篩選選單 */}
-      <div className="mb-6 flex flex-wrap items-center gap-2 border-2 border-deep-blue bg-ice-blue/30 p-3 font-mono text-xs">
-        <span className="hidden text-deep-blue/50 sm:inline">&gt;</span>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="搜尋作品名稱..."
-          className="min-w-[140px] flex-1 border-2 border-deep-blue/40 bg-white px-3 py-1.5 text-deep-blue outline-none focus:border-deep-blue"
-        />
-        <select
-          value={categoryKey}
-          onChange={(e) => {
-            setCategoryKey(e.target.value);
-            trackEvent("category_click", { category: e.target.value, source: "works_browser_filter" });
-          }}
-          className="border-2 border-deep-blue/40 bg-white px-2 py-1.5 text-deep-blue outline-none focus:border-deep-blue"
-        >
-          <option value="all">全部產業</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.key}>
-              {c.display_name_full}
-            </option>
-          ))}
-        </select>
-        <select
-          value={contentTypeKey}
-          onChange={(e) => {
-            setContentTypeKey(e.target.value);
-            trackEvent("content_type_click", { content_type: e.target.value, source: "works_browser_filter" });
-          }}
-          className="border-2 border-deep-blue/40 bg-white px-2 py-1.5 text-deep-blue outline-none focus:border-deep-blue"
-        >
-          <option value="all">全部內容類型</option>
-          {contentTypes.map((c) => (
-            <option key={c.id} value={c.key}>
-              {c.name_zh}
-            </option>
-          ))}
-        </select>
-        <select
-          value={clientName}
-          onChange={(e) => {
-            setClientName(e.target.value);
-            trackEvent("client_click", { client: e.target.value, source: "works_browser_filter" });
-          }}
-          className="border-2 border-deep-blue/40 bg-white px-2 py-1.5 text-deep-blue outline-none focus:border-deep-blue"
-        >
-          <option value="all">全部業主</option>
-          {clientNames.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <div className="flex items-center gap-1 border-2 border-deep-blue/40 bg-white p-0.5">
-          <button
-            type="button"
-            onClick={() => {
-              setSort("views");
-              trackEvent("sort_toggle", { sort_mode: "views", source: "works_browser" });
-            }}
-            className={`rounded-sm px-2 py-1 transition ${sort === "views" ? "bg-deep-blue text-white" : "text-deep-blue/60"}`}
-          >
-            依瀏覽數
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSort("date");
-              trackEvent("sort_toggle", { sort_mode: "date", source: "works_browser" });
-            }}
-            className={`rounded-sm px-2 py-1 transition ${sort === "date" ? "bg-deep-blue text-white" : "text-deep-blue/60"}`}
-          >
-            依發布日期
-          </button>
-        </div>
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="rounded-sm border-2 border-deep-blue/40 px-2 py-1 text-deep-blue/60 transition hover:border-deep-blue hover:text-deep-blue"
-          >
-            ✕ 清除篩選
-          </button>
-        )}
-        <span className="ml-auto whitespace-nowrap text-deep-blue/50">{filtered.length} 筆結果</span>
-      </div>
+      <WorksFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        categoryKey={categoryKey}
+        onCategoryChange={(value) => {
+          setCategoryKey(value);
+          trackEvent("category_click", { category: value, source: "works_browser_filter" });
+        }}
+        contentTypeKey={contentTypeKey}
+        onContentTypeChange={(value) => {
+          setContentTypeKey(value);
+          trackEvent("content_type_click", { content_type: value, source: "works_browser_filter" });
+        }}
+        clientName={clientName}
+        onClientChange={(value) => {
+          setClientName(value);
+          trackEvent("client_click", { client: value, source: "works_browser_filter" });
+        }}
+        sort={sort}
+        onSortChange={(value) => {
+          setSort(value);
+          trackEvent("sort_toggle", { sort_mode: value, source: "works_browser" });
+        }}
+        categories={categories}
+        contentTypes={contentTypes}
+        clientNames={clientNames}
+        hasActiveFilters={hasActiveFilters}
+        onClear={clearFilters}
+        resultCount={filtered.length}
+      />
 
       {filtered.length === 0 ? (
-        <EmptyState>
-          {search.trim() === "" ? "作品陸續更新中。" : "找不到符合條件的作品。"}
-        </EmptyState>
+        <EmptyState>{hasActiveFilters ? "沒有符合條件的作品。" : "作品陸續更新中。"}</EmptyState>
       ) : (
         <>
           <div className={WORK_GRID_CLASS}>

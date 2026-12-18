@@ -334,3 +334,13 @@
 - **已同步更新**：[0014_courses.sql](supabase/migrations/0014_courses.sql)、[0015_profile_services.sql](supabase/migrations/0015_profile_services.sql)、`supabase/full_init.sql`對應區塊（三處內容保持一致）。
 - **驗證**：以上修正只動到RLS政策的判斷條件與補上`drop policy if exists`，沒有改動任何表結構、欄位、種子資料，不影響已經確認過的功能行為；`tsc --noEmit`/`lint`/`build`不受影響（SQL變更不影響前端程式碼）。
 - **尚待您確認／處理**：請依序執行下方（對話中直接提供的）兩份SQL：先0014_courses.sql，再0015_profile_services.sql；執行後跑一次 `node scripts/check-schema.mjs` 確認全部✅，並用正式網址確認COURSES & WORKSHOPS卡片、企業合作洽詢按鈕、導覽列錨點、六個服務標籤皆正常顯示。
+
+## 2026-12-18 — 首頁WORKS搜尋篩選整合／ABOUT ME簡化（第二十八輪）
+
+> 您提出兩項需求：(1) 把全部作品頁既有的搜尋/篩選元件整合進首頁WORKS區塊，取代原本的獨立排序按鈕；(2) 移除ABOUT ME卡片的「about_me.txt」標題列與左側三個裝飾圓點，保留卡片外框與其餘內容。全部作品頁的另一項「Supabase/Storage/後台權限統一收緊」需求仍在進行中（詳見下方「尚待您確認」），本輪先完成這兩項。
+
+- **首頁WORKS搜尋篩選**：新增共用的篩選/排序純函式 [`filterWorks`/`sortWorks`](web/src/lib/works-selectors.ts) 與共用搜尋列元件 [`<WorksFilterBar>`](web/src/components/works/works-filter-bar.tsx)，全部作品頁的 `<WorksBrowser>` 與新的首頁 [`<HomeWorksSection>`](web/src/components/home/home-works-section.tsx) 兩邊都呼叫同一套邏輯與同一個元件，確保「搜尋同一個關鍵字、選同一個分類」在兩個頁面得到完全一樣的結果，不會各自維護出會漂移的兩份規則。首頁搜尋/篩選的對象是資料庫裡全部已發布作品（不是只搜首頁原本顯示的16支），支援關鍵字＋產業＋內容類型＋業主同時篩選、即時更新，桌機版仍維持8欄×2排最多16支、手機版搜尋欄獨立一行、其餘欄位自動換行，所有欄位統一用相同高度對齊；查無結果時顯示「沒有符合條件的作品」，篩選列本身的「✕清除篩選」按鈕保持可見。原本首頁WORKS區塊獨立的「觀看數排序／最新發布排序」按鈕已移除，改用搜尋列裡的排序切換（跟全部作品頁用同一套UI）。點擊「瀏覽全部作品」（上方連結與下方按鈕）會把目前的搜尋字／分類／內容類型／業主／排序全部組成網址參數帶到 `/works`，到了那邊會自動套用同樣的篩選結果再往下繼續瀏覽。後台「首頁展示數量」設定（WORKS顯示支數上限）維持原本效果。順手修正一個小地方：全部作品頁原本「查無結果」的文字只有在「有輸入搜尋字」時才顯示「找不到符合條件的作品」，單獨選了分類但沒打字搜尋時會誤顯示「作品陸續更新中」，這次統一改成只要任何篩選條件啟用就顯示正確的「沒有符合條件的作品」。
+- **ABOUT ME簡化**：`<RetroWindow>`（[retro-window.tsx](web/src/components/ui/retro-window.tsx)）新增 `showTitleBar` 開關（預設仍是`true`，不影響作品詳情頁等其他已經在用的地方），ABOUT ME改用 `showTitleBar={false}`，完全不渲染標題列那一整條（含「about_me.txt」文字與左側三個裝飾圓點），只保留卡片外框、圓角、陰影；移除標題列後卡片內距沿用原本的 `p-4 sm:p-6`，視覺上沒有留下多餘空白，不需要額外調整。人物圖片、個人簡介、職稱、超連結、AWARDS獲獎紀錄、卡片外框圓角全部保留不動。
+- **驗證**：`tsc --noEmit`／`npm run lint`／`STATIC_EXPORT=true npm run build`皆通過；本機靜態匯出＋瀏覽器實測桌機1280px／手機375px：首頁搜尋/篩選/排序即時更新且與全部作品頁結果一致（實測搜尋「阿苗」→1筆結果、選「品牌／商業合作」產業→點擊「瀏覽全部作品」帶著`?industry=brand_commercial&sort=date`跳轉到/works、該頁正確套用同樣篩選顯示4筆結果）、桌機固定顯示16支作品、手機版搜尋欄獨立一行且無橫向溢出、ABOUT ME卡片桌機/手機皆正確移除標題列且排版未跑版、其餘首頁區塊（主視覺、分類、業主、課程、導覽列）未受影響。
+- **尚待您確認／處理**：無——本輪兩項需求皆已完成並驗證，可直接部署；下方「全站權限統一收緊」仍在等您提供管理者UID後才能完成。
+- **Git**：完成驗證後直接推送並部署正式網站。
