@@ -35,11 +35,14 @@ export function relatedWorkCardVisibilityClass(index: number): string {
 /** 業主索引卡片網格：手機2欄／桌機5～6欄（純文字卡片，不需要大圖示欄位）。 */
 export const CLIENT_GRID_CLASS = "grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
 
-/** 內容類型索引卡片網格：手機2欄／桌機緊湊4欄（7個類型最多2列）。 */
-export const CONTENT_TYPE_GRID_CLASS = "grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4";
+/** 內容類型索引卡片網格：手機2欄／桌機緊湊4欄（7個類型最多2列）。手機欄距縮小
+ *  （gap-2）是為了在320px最窄寬度下，幫「產品開箱與體驗」這類7個中文字的名稱
+ *  擠出足夠寬度維持單行顯示，不產生單字斷行。 */
+export const CONTENT_TYPE_GRID_CLASS = "grid grid-cols-2 gap-2 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4";
 
-/** 產業分類索引卡片網格：手機2欄（跟內容類型／業主一致）／桌機4欄。 */
-export const CATEGORY_GRID_CLASS = "grid grid-cols-2 gap-4 lg:grid-cols-4";
+/** 產業分類索引卡片網格：手機2欄（跟內容類型／業主一致）／桌機4欄。手機欄距縮小
+ *  理由同 CONTENT_TYPE_GRID_CLASS。 */
+export const CATEGORY_GRID_CLASS = "grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4";
 
 export const CATEGORY_TAG_CLASS = "bg-[#DCE7FA] text-[#202D73]"; // 藍色：產業分類
 export const CLIENT_TAG_CLASS = "bg-[#EDE3F6] text-[#62418A]"; // 紫色：合作業主

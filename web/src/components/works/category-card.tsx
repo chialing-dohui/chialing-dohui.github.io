@@ -23,15 +23,17 @@ export function CategoryCard({ category }: { category: Category }) {
       className={BROWSE_CARD_LINK_CLASS}
       onClick={() => trackEvent("category_click", { category: category.key, source: "home_browse" })}
     >
-      <StampCard className="border border-[#202D73]/20 bg-[#DCE7FA] hover:shadow-[0_12px_28px_-12px_rgba(32,45,115,0.35)]">
-        <div className={`${BROWSE_CARD_BODY_CLASS} gap-3 p-4`}>
+      <StampCard className="h-full border border-[#202D73]/20 bg-[#DCE7FA] hover:shadow-[0_12px_28px_-12px_rgba(32,45,115,0.35)]">
+        <div className={`${BROWSE_CARD_BODY_CLASS} gap-0.5 p-2.5 sm:gap-3 sm:p-4`}>
           <span className="min-w-0 flex-1">
-            <span className="block font-bold leading-snug text-deep-blue">{category.display_name_full}</span>
+            <span className="block text-[13px] font-bold leading-snug text-deep-blue sm:text-base">
+              {category.display_name_full}
+            </span>
             <span className="block font-mono text-[11px] text-deep-blue/50">
               {CATEGORY_EN[category.key] ?? ""}
             </span>
           </span>
-          <span className="shrink-0 font-mono text-deep-blue/60">→</span>
+          <span className="shrink-0 text-[11px] font-mono text-deep-blue/60 sm:text-base">→</span>
         </div>
       </StampCard>
     </Link>
