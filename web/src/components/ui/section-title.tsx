@@ -14,25 +14,59 @@ import Image from "next/image";
  */
 const TITLE_ASSETS = {
   ranking: { src: "/images/titles/title-ranking.png", width: 1814, height: 173, text: "REELS RANKING" },
-  // 2026-12-17：首頁 REELS RANKING 區塊更名為 WORKS（與 /works 頁的「ALL WORKS」
-  // 是不同素材），裁切流程比照其他標題——先依 alpha 通道量到純文字墨色範圍，
-  // 縮放到跟其他標題一致的149px大寫字高，再補回12px透明邊距，總高173px。
-  worksHome: { src: "/images/titles/title-works-home.png", width: 853, height: 173, text: "WORKS" },
-  industry: { src: "/images/titles/title-industry.png", width: 2518, height: 173, text: "BROWSE BY INDUSTRY" },
-  // 2026-12-17（v4）：第三版設計檔（title-content-v3.png）量測後，「BROWSE BY」
-  // 的實際筆畫寬度跟 industry／client 兩張既有圖仍有約5%差距（即使筆畫高度調到
-  // 一致），代表字母間距/字距本身不是同一套。依您指示的備案方案：「BROWSE BY」
-  // 直接從 title-industry.png 原始像素裁切沿用（逐像素相同，保證一致），
-  // 「CONTENT」才取自 v3 設計檔，依比例縮放拼接在後面，兩段之間的字距比照
-  // industry／client 原本「BROWSE BY」與下一個字之間的間距。
-  content: { src: "/images/titles/title-content.png", width: 2341, height: 173, text: "BROWSE BY CONTENT" },
-  client: { src: "/images/titles/title-client.png", width: 2177, height: 173, text: "BROWSE BY CLIENT" },
+  // 2026-12-18：六組標題圖片換成您提供的正式版（design-reference/ 六張 240px
+  // 高透明背景 PNG，英文深藍粗斜體＋中文副標＝英文高度75%，同一批次匯出，
+  // 彼此的「畫布高度／實際字高」比例一致）。這批新圖統一用 naturalHeight:240
+  // （等於圖片本身的 height），讓 ratio 算出來剛好是1，跟舊有13組標題用的
+  // 149px字高／12px邊距（173畫布）系統殊途同歸——都對應到同一個
+  // CAP_HEIGHT_DESKTOP/MOBILE目標尺寸，確保六組新標題「英文字高互相一致、
+  // 中文字高互相一致」，也跟同頁面其他未更換的標題視覺大小不衝突。
+  worksHome: {
+    src: "/images/titles/title-works-home.png",
+    width: 1539,
+    height: 240,
+    naturalHeight: 240,
+    text: "WORKS 作品集",
+  },
+  industry: {
+    src: "/images/titles/title-industry.png",
+    width: 3239,
+    height: 240,
+    naturalHeight: 240,
+    text: "INDUSTRY SECTORS 服務產業",
+  },
+  content: {
+    src: "/images/titles/title-content.png",
+    width: 2840,
+    height: 240,
+    naturalHeight: 240,
+    text: "CONTENT TYPES 內容類型",
+  },
+  client: {
+    src: "/images/titles/title-client.png",
+    width: 2445,
+    height: 240,
+    naturalHeight: 240,
+    text: "OUR CLIENTS 合作客戶",
+  },
   works: { src: "/images/titles/title-works.png", width: 1327, height: 173, text: "ALL WORKS" },
   latest: { src: "/images/titles/title-latest.png", width: 1698, height: 173, text: "LATEST WORKS" },
   featured: { src: "/images/titles/title-featured.png", width: 2313, height: 216, text: "FEATURED PROJECTS" },
   special: { src: "/images/titles/title-special.png", width: 2075, height: 216, text: "SPECIAL PROJECTS" },
-  courses: { src: "/images/titles/title-courses.png", width: 2274, height: 173, text: "COURSES & WORKSHOPS" },
-  about: { src: "/images/titles/title-about.png", width: 1217, height: 173, text: "ABOUT ME" },
+  courses: {
+    src: "/images/titles/title-courses.png",
+    width: 3905,
+    height: 240,
+    naturalHeight: 240,
+    text: "COURSES & WORKSHOPS 課程與講座",
+  },
+  about: {
+    src: "/images/titles/title-about.png",
+    width: 1994,
+    height: 240,
+    naturalHeight: 240,
+    text: "ABOUT ME 關於我",
+  },
   contact: { src: "/images/titles/title-contact.png", width: 2546, height: 173, text: "LET'S WORK TOGETHER" },
 } as const;
 
@@ -55,8 +89,9 @@ export function SectionTitle({
   priority?: boolean;
 }) {
   const asset = TITLE_ASSETS[titleKey];
-  const mobileH = Math.round((asset.height / BASE_NATURAL_HEIGHT) * CAP_HEIGHT_MOBILE);
-  const desktopH = Math.round((asset.height / BASE_NATURAL_HEIGHT) * CAP_HEIGHT_DESKTOP);
+  const naturalHeight = "naturalHeight" in asset ? asset.naturalHeight : BASE_NATURAL_HEIGHT;
+  const mobileH = Math.round((asset.height / naturalHeight) * CAP_HEIGHT_MOBILE);
+  const desktopH = Math.round((asset.height / naturalHeight) * CAP_HEIGHT_DESKTOP);
 
   return (
     <Tag className={className}>
