@@ -1191,3 +1191,185 @@ where id = '00000000-0000-0000-0000-000000000001';
 -- 導覽列「課程與講座」項目文字，由後台管理（方便未來更新年份，不需要改程式碼）。
 -- ----------------------------------------------------------------------------
 alter table site_settings add column if not exists nav_courses_label text not null default '2027 課程與講座';
+
+-- ============================================================================
+-- 0016_unify_admin_auth.sql（全站管理權限統一收緊，見 PROJECT_PLAN.md 第30節）
+-- 把前面各區塊「admin_write」政策與草稿/隱藏內容判斷用的
+-- auth.role() = 'authenticated'，統一換成比對固定管理者 User UID 的
+-- is_authorized_admin()。一般訪客能讀到的公開資料條件完全不變。
+-- ============================================================================
+
+create table if not exists _migration_policy_backups (
+  id bigserial primary key,
+  migration text not null,
+  captured_at timestamptz not null default now(),
+  schemaname text,
+  tablename text,
+  policyname text,
+  cmd text,
+  qual text,
+  with_check text
+);
+
+insert into _migration_policy_backups (migration, schemaname, tablename, policyname, cmd, qual, with_check)
+select '0016_unify_admin_auth', schemaname, tablename, policyname, cmd,
+       qual::text, with_check::text
+from pg_policies
+where (schemaname = 'public' and tablename in (
+  'categories', 'tags', 'project_series', 'series_images', 'works',
+  'work_tags', 'work_outcomes', 'work_metrics_history', 'site_profile',
+  'profile_cases', 'profile_experience', 'profile_awards', 'site_settings',
+  'content_types', 'clients'
+))
+or (schemaname = 'storage' and tablename = 'objects' and policyname like 'media_%');
+
+create or replace function is_authorized_admin()
+returns boolean
+language sql
+stable
+as $$
+  select auth.uid() = '42369136-8322-4df1-8714-b87c45f008de'::uuid;
+$$;
+
+grant execute on function is_authorized_admin() to anon, authenticated;
+
+drop policy if exists "categories_admin_write" on categories;
+create policy "categories_admin_write" on categories
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "tags_admin_write" on tags;
+create policy "tags_admin_write" on tags
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "series_public_read_published" on project_series;
+create policy "series_public_read_published" on project_series
+  for select using (status = 'published' or is_authorized_admin());
+
+drop policy if exists "series_admin_write" on project_series;
+create policy "series_admin_write" on project_series
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "series_images_public_read" on series_images;
+create policy "series_images_public_read" on series_images
+  for select using (
+    is_authorized_admin()
+    or exists (
+      select 1 from project_series ps
+      where ps.id = series_images.series_id and ps.status = 'published'
+    )
+  );
+
+drop policy if exists "series_images_admin_write" on series_images;
+create policy "series_images_admin_write" on series_images
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "works_public_read_published" on works;
+create policy "works_public_read_published" on works
+  for select using (status = 'published' or is_authorized_admin());
+
+drop policy if exists "works_admin_write" on works;
+create policy "works_admin_write" on works
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "work_tags_public_read" on work_tags;
+create policy "work_tags_public_read" on work_tags
+  for select using (
+    is_authorized_admin()
+    or exists (select 1 from works w where w.id = work_tags.work_id and w.status = 'published')
+  );
+
+drop policy if exists "work_tags_admin_write" on work_tags;
+create policy "work_tags_admin_write" on work_tags
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "work_outcomes_public_read" on work_outcomes;
+create policy "work_outcomes_public_read" on work_outcomes
+  for select using (
+    is_authorized_admin()
+    or exists (select 1 from works w where w.id = work_outcomes.work_id and w.status = 'published')
+  );
+
+drop policy if exists "work_outcomes_admin_write" on work_outcomes;
+create policy "work_outcomes_admin_write" on work_outcomes
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "metrics_history_admin_only" on work_metrics_history;
+create policy "metrics_history_admin_only" on work_metrics_history
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "site_profile_public_read_published" on site_profile;
+create policy "site_profile_public_read_published" on site_profile
+  for select using (status = 'published' or is_authorized_admin());
+
+drop policy if exists "site_profile_admin_write" on site_profile;
+create policy "site_profile_admin_write" on site_profile
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "profile_cases_public_read" on profile_cases;
+create policy "profile_cases_public_read" on profile_cases
+  for select using (
+    is_authorized_admin()
+    or exists (select 1 from site_profile p where p.id = profile_cases.profile_id and p.status = 'published')
+  );
+
+drop policy if exists "profile_cases_admin_write" on profile_cases;
+create policy "profile_cases_admin_write" on profile_cases
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "profile_experience_public_read" on profile_experience;
+create policy "profile_experience_public_read" on profile_experience
+  for select using (
+    is_authorized_admin()
+    or exists (select 1 from site_profile p where p.id = profile_experience.profile_id and p.status = 'published')
+  );
+
+drop policy if exists "profile_experience_admin_write" on profile_experience;
+create policy "profile_experience_admin_write" on profile_experience
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "profile_awards_public_read" on profile_awards;
+create policy "profile_awards_public_read" on profile_awards
+  for select using (
+    is_authorized_admin()
+    or (
+      is_visible = true
+      and exists (select 1 from site_profile p where p.id = profile_awards.profile_id and p.status = 'published')
+    )
+  );
+
+drop policy if exists "profile_awards_admin_write" on profile_awards;
+create policy "profile_awards_admin_write" on profile_awards
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "site_settings_public_read_published" on site_settings;
+create policy "site_settings_public_read_published" on site_settings
+  for select using (status = 'published' or is_authorized_admin());
+
+drop policy if exists "site_settings_admin_write" on site_settings;
+create policy "site_settings_admin_write" on site_settings
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "content_types_public_read" on content_types;
+create policy "content_types_public_read" on content_types
+  for select using (is_visible or is_authorized_admin());
+
+drop policy if exists "content_types_admin_write" on content_types;
+create policy "content_types_admin_write" on content_types
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "clients_admin_write" on clients;
+create policy "clients_admin_write" on clients
+  for all using (is_authorized_admin()) with check (is_authorized_admin());
+
+drop policy if exists "media_admin_insert" on storage.objects;
+create policy "media_admin_insert" on storage.objects
+  for insert with check (bucket_id = 'media' and is_authorized_admin());
+
+drop policy if exists "media_admin_update" on storage.objects;
+create policy "media_admin_update" on storage.objects
+  for update using (bucket_id = 'media' and is_authorized_admin())
+  with check (bucket_id = 'media' and is_authorized_admin());
+
+drop policy if exists "media_admin_delete" on storage.objects;
+create policy "media_admin_delete" on storage.objects
+  for delete using (bucket_id = 'media' and is_authorized_admin());

@@ -1247,9 +1247,36 @@ GitHub Pages 只能放純靜態檔案，沒有 Node.js 伺服器。原本的程�
 - [ ] 執行migration後用正式帳密登入後台測試課程/服務標籤/企業講座設定CRUD
 - [ ] 正式網站確認COURSES & WORKSHOPS卡片、企業合作洽詢按鈕、導覽列錨點、服務標籤皆正常顯示
 
-## 30. 全站Supabase／Storage管理權限統一收緊（進行中）
+## 30. 全站Supabase／Storage管理權限統一收緊（已完成SQL，待您執行）
 
-您要求全面檢查既有14張資料表＋Storage（media儲存桶）的管理寫入權限，統一從「只判斷有沒有登入」收緊為「固定的授權管理者UID」，訪客瀏覽（作品/課程/圖片）不受影響，並提供獨立的安全性migration。已完成盤點（詳見對話紀錄），**正在等您提供Supabase後台 Authentication → Users 裡您登入帳號的User UID**才能寫出最終SQL；中途您改為優先處理下一項（31.）的需求，這項尚未完成，待您回覆UID後會繼續。
+您提供了管理者帳號（chialing@pluszeroplanet.tw）的 Supabase Auth User UID
+（`42369136-8322-4df1-8714-b87c45f008de`），已完成新的安全性migration
+[`0016_unify_admin_auth.sql`](supabase/migrations/0016_unify_admin_auth.sql)：
+
+- 共用函式 `is_authorized_admin()` 改成比對 `auth.uid()` 是否等於這組固定UID
+  （原本是比對「有沒有登入」，後來courses/profile_services那批改成比對Email，
+  這次統一成UID，最嚴謹也最不怕未來Email變動）。
+- 既有15張資料表（categories／tags／project_series／series_images／works／
+  work_tags／work_outcomes／work_metrics_history／site_profile／profile_cases／
+  profile_experience／profile_awards／site_settings／content_types／clients）的
+  「admin_write」政策，以及草稿/隱藏內容判斷用的`auth.role() = 'authenticated'`，
+  全部換成`is_authorized_admin()`。courses／course_sessions／profile_services
+  三張表本來就呼叫這個函式，不需要另外改這三張表的政策。
+- Storage media儲存桶的上傳/更新/刪除政策比照辦理；公開讀取（訪客瀏覽圖片）
+  完全不變。
+- 執行前會先把目前的政策定義備份進新建的`_migration_policy_backups`表；
+  另外提供`0016_unify_admin_auth_rollback.sql`，如果套用後發現問題，手動
+  執行這份就能整個復原回`auth.role() = 'authenticated'`的寬鬆版本。
+- 全部包在`begin`/`commit`交易中，`supabase/full_init.sql`也已同步附加對應區塊。
+- 已核對：全專案沒有任何SQL View、也沒有除了`is_authorized_admin()`／
+  `set_updated_at()`以外的RPC函式，盤點範圍已涵蓋所有需要收緊的地方。
+- 已確認：後台前端程式碼完全沒有寫死比對Email/UID的地方（純粹呼叫Supabase
+  API，由資料庫RLS把關），所以這次只需要您執行SQL，不需要改後台任何程式碼，
+  也不會讓後台變成唯讀。
+
+**限制**：我這邊只能用anon金鑰測試「訪客讀取仍正常」「訪客寫入仍被拒絕」，
+無法用您本人帳號登入實測「登入後仍可正常寫入」——這部分請您執行SQL後，
+用後台帳號實際新增/編輯一筆資料驗證（見本檔案「最終驗收清單」一節）。
 
 ## 31. 首頁WORKS搜尋篩選整合／ABOUT ME簡化（2026-12-18）
 
@@ -1264,3 +1291,89 @@ GitHub Pages 只能放純靜態檔案，沒有 Node.js 伺服器。原本的程�
 - [x] 本機瀏覽器實測桌機1280px／手機375px：首頁搜尋「阿苗」→1筆結果、篩選後「瀏覽全部作品」正確帶參數到/works且套用同樣結果、桌機固定16支、手機搜尋欄獨立一行無橫向溢出
 - [x] ABOUT ME桌機/手機皆正確移除標題列，排版未跑版，其餘內容（圖片/簡介/職稱/AWARDS）保留
 - [x] 確認後台管理、Supabase資料、課程與講座區塊、既有作品未受影響（本輪未改動任何資料庫/後台程式碼）
+
+## 32. 六組標題圖片換成正式版＋SectionTitle規格統一（2026-12-18）
+
+您提供六張正式版透明背景PNG（`design-reference/works.png`、`industry-sectors.png`、
+`content-types.png`、`our-clients.png`、`courses-workshop.png`、`about-me.png`，
+皆為統一240px高度、深藍粗斜體英文＋75%高度中文副標），已複製到
+`web/public/images/titles/`覆蓋對應舊檔（檔名不變，方便追蹤異動）：
+
+| 來源檔案 | 覆蓋目標 | 對應區塊 | 文字內容 |
+|---|---|---|---|
+| works.png | title-works-home.png | 首頁WORKS | WORKS 作品集 |
+| industry-sectors.png | title-industry.png | BROWSE BY INDUSTRY | INDUSTRY SECTORS 服務產業 |
+| content-types.png | title-content.png | BROWSE BY CONTENT | CONTENT TYPES 內容類型 |
+| our-clients.png | title-client.png | BROWSE BY CLIENT | OUR CLIENTS 合作客戶 |
+| courses-workshop.png | title-courses.png | COURSES & WORKSHOPS | COURSES & WORKSHOPS 課程與講座 |
+| about-me.png | title-about.png | ABOUT ME（首頁＋/about頁共用） | ABOUT ME 關於我 |
+
+注意：這六張圖片的文字內容跟舊版不完全一樣（例如「BROWSE BY INDUSTRY」
+變成「INDUSTRY SECTORS」），是照您提供的正式版圖片本身的文字，不是我自己
+改的文案。
+
+共用元件沿用既有的[`SectionTitle`](web/src/components/ui/section-title.tsx)
+（全站所有大標題本來就是這一個元件，不需要另外新建）。這六張新圖統一
+用`naturalHeight: 240`（等於圖片本身高度，比例剛好是1），跟其餘未更換的
+舊標題（`works`／ALL WORKS、`latest`、`featured`、`special`、`contact`，
+這些用的是另一套173px基準）share同一套響應式縮放機制
+（`.title-img`／`--th-mobile`／`--th-desktop`，手機22px／桌機32px目標
+「視覺字高」），結果是六組新標題彼此之間英文字高、中文字高完全一致，
+跟其他沒換的標題在各自頁面上也不衝突（目前沒有新舊標題同時出現在同一
+畫面的情況）。`alt`文字沿用圖片的完整中英文（如`alt="INDUSTRY SECTORS 服務產業"`），
+H2/H1結構、置中/靠左配置、復古視窗外框、卡片顏色全部沒有改動。
+
+### 32.1 回歸測試清單
+
+- [x] `npx tsc --noEmit`／`npm run lint`／`STATIC_EXPORT=true npm run build`皆通過
+- [x] 本機瀏覽器實測 1280px（代表桌機1280/1440，專案沒有自訂1440斷點）／
+  768px（平板）／390px／375px／320px（手機）：六組標題大小、間距一致，
+  最長的COURSES & WORKSHOPS在320px最窄寬度下仍完整顯示、無換行、無橫向溢出
+- [x] 確認`/about`獨立頁也正確套用新的ABOUT ME標題圖（同一元件共用）
+- [x] 確認分類卡片顏色（產業藍／內容橘／業主紫）、復古視窗、Logo、整體版面未被更動
+
+## 33. 重新調查課程/profile_services的503錯誤（2026-12-18）
+
+您確認已執行完`0014_courses.sql`／`0015_profile_services.sql`。重新調查結果：
+
+- `node scripts/check-schema.mjs`對正式Supabase重新檢查：**全部✅**，
+  `courses`／`course_sessions`／`profile_services`三張表及相關欄位都已存在。
+- 直接對正式網站使用的Supabase URL（`.env.local`裡的`NEXT_PUBLIC_SUPABASE_URL`）
+  用anon金鑰連續測試5次`courses`／`profile_services`／`course_sessions`的
+  REST API讀取，**全部回傳200**，資料正確（三個場次日期/城市與課程資料都對）。
+- 確認GitHub Actions部署用的是同一組`secrets.NEXT_PUBLIC_SUPABASE_URL`／
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY`（檢查`.github/workflows`設定），且目前
+  正式網站的HTML原始碼（build time render）已經包含真實課程資料
+  「手機剪輯實體課」與「COURSES & WORKSHOPS」區塊——代表GitHub Actions
+  跟本機確實連到同一個、現在資料已完整的Supabase專案，不是「連錯專案」
+  或「新版蓋掉舊版」的問題。
+- 用瀏覽器實際開啟正式網站、重新整理兩次，**都沒有再出現503**，
+  console沒有任何錯誤。
+- **結論**：先前那次503，最有可能是您剛執行完migration、Supabase免費方案
+  專案短暫「冷啟動／schema cache尚未完全刷新」造成的一次性暫時現象，
+  不是設定錯誤或程式碼問題，也不是正在持續發生的錯誤。目前反覆測試都正常，
+  暫不需要修改任何程式碼；如果之後又出現503，麻煩告訴我當下時間點，
+  方便進一步比對是不是同一個情況。
+
+## 34. 最終驗收清單（2026-12-18）
+
+本輪（32/33/34，六組標題圖片＋503調查＋全站權限收緊）合併測試結果：
+
+- [x] TypeScript／ESLint／`next build`／`STATIC_EXPORT=true next build`全部通過
+- [x] 本機static export實際用瀏覽器測試桌機(1280)／平板(768)／手機(390/375/320)，
+  六組新標題、首頁WORKS搜尋篩選、COURSES區塊、ABOUT ME簡化版、分類卡片
+  全部正常，無橫向溢出、無跑版
+- [x] 503調查：重新確認GitHub Actions與本機使用同一個Supabase專案、
+  `check-schema.mjs`全綠、連續5次API測試全部200、瀏覽器重新整理2次無錯誤
+- [x] 已核對專案內沒有SQL View／除`is_authorized_admin()`外的RPC函式，
+  盤點範圍完整涵蓋15張既有表＋Storage
+- [ ] **尚待您執行**：`supabase/migrations/0016_unify_admin_auth.sql`
+  （完整SQL見檔案本身，已包在transaction中、可安全重複執行、執行前會自動
+  備份現有政策、另附rollback腳本）
+- [ ] **尚待您驗證**：執行0016後，請用您本人後台帳號實際登入測試：
+  新增/編輯/刪除一筆測試作品、上傳/更換封面、編輯課程與場次、編輯個人品牌
+  /服務標籤/網站設定，確認都能正常儲存（不是變成唯讀或噴錯）；也請開
+  無痕視窗（不登入）確認作品集/課程/圖片/ABOUT ME仍正常顯示——這兩項
+  需要您的真實登入密碼，我這邊依專案安全規則不能代為操作
+- [ ] 六組新標題圖片（`title-images`）與`0016`資料庫安全性migration已經
+  刻意拆成兩個獨立commit，方便您或未來如果需要回溯時個別定位問題
